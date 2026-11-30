@@ -2,7 +2,8 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" id="themeColor" content="#FBF0ED">
 <title>Strive for consistency · UX principle 1 of 23</title>
 <meta name="description" content="Can you spot what's off? A 2-minute quiz on UX consistency, plus a self-audit checklist for your own product.">
 <meta property="og:title" content="Strive for consistency · UX principle 1 of 23"><meta property="og:description" content="A 2-minute quiz on UX consistency, plus a self-audit checklist.">
@@ -54,16 +55,16 @@ h2{font-size:28px;line-height:1.1;text-wrap:balance}
 .count{font-size:13px;color:var(--muted)}
 .qtext{font-size:20px;line-height:1.3;margin:16px 0 14px;text-wrap:balance}
 .screens{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;background:var(--panel);padding:14px}
-.scr{background:var(--card);border:1px solid var(--line);padding:12px;min-height:200px;display:flex;flex-direction:column;gap:10px}
+.scr{background:var(--card);border:1px solid var(--line);padding:12px;overflow:hidden;min-height:200px;display:flex;flex-direction:column;gap:10px}
 .scr .tag{font-family:var(--hand);font-size:18px;color:var(--accent)}
 .bar{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:13px;padding-bottom:8px;border-bottom:1px solid var(--line)}
 .bar svg{width:18px;height:18px;flex:none}
 .ln{height:8px;border-radius:8px;background:var(--line)}.ln.s{width:60%}.ln.m{width:80%}
 .fld{font-size:12px;color:var(--muted)}.fld b{display:block;height:28px;border:1px solid var(--line);border-radius:10px;margin-top:4px;font-weight:400}
-.mb{display:block;width:100%;text-align:center;font-size:13px;padding:9px 6px;border-radius:12px;margin-top:auto;color:#fff;background:#7135D4}
+.mb{display:flex;align-items:center;justify-content:center;box-sizing:border-box;width:100%;height:38px;line-height:1;text-align:center;font-size:13px;padding:0 6px;border:1px solid transparent;border-radius:12px;margin-top:auto;color:#fff;background:#7135D4}
 .mb.green{background:#2E8B57}.mb.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}.mb.red{background:#B3261E}
 .row2{display:flex;gap:6px;margin-top:auto}.row2 .mb{margin-top:0}
-.modal{border:1px solid var(--line);border-radius:14px;padding:10px;margin-top:auto;display:flex;flex-direction:column;gap:8px;font-size:12px}
+.modal{border:0;border-top:1px solid var(--line);border-radius:16px 16px 0 0;padding:12px;margin:auto -12px -12px;box-shadow:0 -6px 16px rgba(34,34,39,.06);display:flex;flex-direction:column;gap:8px;font-size:12px}
 .item{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12px;padding:8px;border:1px solid var(--line);border-radius:12px}
 .item svg{width:18px;height:18px;flex:none;color:var(--bad)}
 .opts{display:grid;gap:10px;margin-top:16px}
@@ -91,9 +92,9 @@ h2{font-size:28px;line-height:1.1;text-wrap:balance}
 .meter{margin-top:20px;background:var(--card);padding:18px 20px;box-shadow:var(--shadow);position:sticky;top:0;z-index:5;transition:margin .25s ease,padding .25s ease,border-radius .25s ease,background .25s ease,box-shadow .25s ease}
 html{overflow-x:clip}
 @supports ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
-.meter{background:linear-gradient(180deg,rgba(255,255,255,.38),rgba(255,255,255,.16));-webkit-backdrop-filter:blur(10px) saturate(170%);backdrop-filter:blur(10px) saturate(170%);border:1px solid rgba(255,255,255,.9);box-shadow:0 0 0 1px rgba(34,34,39,.07),0 10px 28px rgba(34,34,39,.09),inset 0 1px 1px rgba(255,255,255,.95),inset 0 -2px 6px rgba(255,255,255,.45),inset 0 0 16px rgba(255,255,255,.35)}
-html.dark .meter{background:linear-gradient(180deg,rgba(255,255,255,.10),rgba(255,255,255,.04));border-color:rgba(255,255,255,.22);box-shadow:0 0 0 1px rgba(0,0,0,.4),0 10px 28px rgba(0,0,0,.45),inset 0 1px 1px rgba(255,255,255,.25),inset 0 -2px 6px rgba(255,255,255,.06),inset 0 0 16px rgba(255,255,255,.05)}}
-.meter.stuck{margin-left:calc(50% - 50vw);margin-right:calc(50% - 50vw);padding:14px calc(50vw - 50% + 20px) 12px;border-radius:0;corner-shape:round;border-width:0 0 1px;box-shadow:0 1px 0 rgba(34,34,39,.06),0 8px 24px rgba(34,34,39,.08),inset 0 -1px 1px rgba(255,255,255,.8)}
+.meter{background:rgba(255,255,255,.30);-webkit-backdrop-filter:blur(20px) saturate(180%);backdrop-filter:blur(20px) saturate(180%);border:1px solid rgba(34,34,39,.10);box-shadow:inset 0 1px 0 rgba(255,255,255,.85),inset 0 0 0 1px rgba(255,255,255,.35),0 2px 6px rgba(34,34,39,.05),0 10px 24px rgba(34,34,39,.06)}
+html.dark .meter{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.14);box-shadow:inset 0 1px 0 rgba(255,255,255,.12),inset 0 0 0 1px rgba(255,255,255,.04),0 2px 6px rgba(0,0,0,.3),0 10px 24px rgba(0,0,0,.35)}}
+.meter.stuck{margin-left:calc(50% - 50vw);margin-right:calc(50% - 50vw);padding:calc(14px + env(safe-area-inset-top,0px)) calc(50vw - 50% + 20px) 12px;border-radius:0;corner-shape:round;border-width:0 0 1px;box-shadow:inset 0 -1px 0 rgba(255,255,255,.6),0 6px 18px rgba(34,34,39,.06)}
 html.dark .meter.stuck{box-shadow:0 1px 0 rgba(0,0,0,.4),0 8px 24px rgba(0,0,0,.4),inset 0 -1px 1px rgba(255,255,255,.12)}
 .meter.stuck .n{font-size:24px}
 .meter.stuck .verdict{font-size:14px;margin-top:6px}
@@ -134,7 +135,8 @@ footer .hand{font-size:24px;display:block;margin-bottom:6px}
   .mb,.item{border-radius:22px}.fld b{border-radius:18px}.modal{border-radius:26px}
   .checks input{border-radius:14px}.bar[style]{border-radius:22px!important}
 }
-@media (max-width:420px){.screens{gap:8px;padding:10px}.scr{padding:9px}.mb{font-size:12px}}
+@media (max-width:420px){.quiz{padding:14px}.screens{gap:8px;padding:8px}.scr{padding:12px;gap:10px;min-height:180px}.scr .tag{font-size:16px}.bar{font-size:12px;gap:4px;padding-bottom:6px}.bar svg{width:15px;height:15px}.modal{padding:10px 10px 12px;gap:8px;font-size:11px}.row2{gap:5px}.mb{font-size:11px;height:32px;padding:0 6px;border-radius:10px;white-space:nowrap;min-width:0}.row2 .mb{font-size:10.5px;height:30px;padding:1px 0 0;border-radius:9px;flex:1 1 0;letter-spacing:0}.item{font-size:11px;padding:8px 10px}.fld{font-size:11px}.qtext{font-size:19px}.opt{min-height:46px;padding:11px 14px}}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -181,7 +183,7 @@ let chosen=null;try{chosen=localStorage.getItem('ux-quiz-theme')}catch(e){}
 const hostDark=()=>root.dataset.theme?root.dataset.theme==='dark':matchMedia('(prefers-color-scheme: dark)').matches;
 const isDark=()=>root.classList.contains('dark');
 const paint=()=>{const d=isDark();tb.innerHTML=d?sun:moon;tb.setAttribute('aria-label',d?'Switch to light mode':'Switch to dark mode')};
-const apply=d=>{root.classList.toggle('dark',d);paint()};
+const apply=d=>{root.classList.toggle('dark',d);paint();const tc=document.getElementById('themeColor');if(tc)tc.setAttribute('content',d?'#17161B':'#FBF0ED');dispatchEvent(new Event('scroll'))};
 apply(chosen?chosen==='dark':hostDark());
 tb.addEventListener('click',()=>{const d=!isDark();chosen=d?'dark':'light';try{localStorage.setItem('ux-quiz-theme',chosen)}catch(e){}apply(d)});
 new MutationObserver(()=>{if(!chosen)apply(hostDark())}).observe(root,{attributes:true,attributeFilter:['data-theme']});
@@ -193,39 +195,39 @@ const ic={
   menu:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>'
 };
 const scr=(tag,title,body)=>`<div class="scr sq"><span class="tag">${tag}</span><div class="bar"><span>${title}</span>${ic.menu}</div>${body}</div>`;
-const form=(btn,cls='')=>`<div class="fld">Policy number<b></b></div><div class="fld">Date of incident<b></b></div><span class="mb ${cls}">${btn}</span>`;
+const form=(btn,cls='',f1='Name',f2='Email')=>`<div class="fld">${f1}<b></b></div><div class="fld">${f2}<b></b></div><span class="mb ${cls}">${btn}</span>`;
 const rounds=[
  {q:'Same action on two screens. What changed?',
-  a:scr('Screen A','Claim details',form('Submit claim')),
-  b:scr('Screen B','Upload documents',form('Send')),
+  a:scr('Screen A','Profile',form('Save changes')),
+  b:scr('Screen B','Settings',form('Update')),
   o:['The button colour','The button label','The button position'],c:1,
   t:'The label drifted.',
-  w:'"Submit claim" became "Send". Users now wonder if it\'s a different action, or if the claim was already sent. Pick one verb per action and use it everywhere.',
+  w:'"Save changes" became "Update". Users now wonder if it\'s a different action, or if their changes were saved at all. Pick one verb per action and use it everywhere.',
   s:'Nielsen heuristic 4 · Shneiderman golden rule 1'},
- {q:'Both buttons pay the premium. What changed?',
-  a:scr('Screen A','Premium due',form('Pay premium')),
-  b:scr('Screen B','Renew policy',form('Pay premium','green')),
+ {q:'Both buttons pay for an order. What changed?',
+  a:scr('Screen A','Cart',form('Pay now','','Card number','Expiry')),
+  b:scr('Screen B','Checkout',form('Pay now','green','Card number','Expiry')),
   o:['The wording','The button colour','The form fields'],c:1,
   t:'The colour drifted.',
   w:'Colour is a signal. If purple means "main action" on one screen, a green main button elsewhere makes people stop and re-read. Give each colour one job.',
   s:'NN/g, Consistency and Standards · Shneiderman golden rule 1'},
  {q:'Two delete dialogs. What changed?',
-  a:scr('Screen A','Documents',`<div class="ln m"></div><div class="ln s"></div><div class="modal">Delete this file?<div class="row2"><span class="mb ghost">Cancel</span><span class="mb red">Delete</span></div></div>`),
-  b:scr('Screen B','Beneficiaries',`<div class="ln m"></div><div class="ln s"></div><div class="modal">Delete this person?<div class="row2"><span class="mb red">Delete</span><span class="mb ghost">Cancel</span></div></div>`),
+  a:scr('Screen A','Photos',`<div class="ln m"></div><div class="ln s"></div><div class="modal">Delete photo?<div class="row2"><span class="mb ghost">Cancel</span><span class="mb red">Delete</span></div></div>`),
+  b:scr('Screen B','Notes',`<div class="ln m"></div><div class="ln s"></div><div class="modal">Delete note?<div class="row2"><span class="mb red">Delete</span><span class="mb ghost">Cancel</span></div></div>`),
   o:['The button order','The button colour','The dialog wording'],c:0,
   t:'The button order flipped.',
-  w:'People build muscle memory. If Cancel sits on the left in one dialog, they\'ll tap left to cancel in the next. Flip the order and someone deletes a beneficiary by accident.',
+  w:'People build muscle memory. If Cancel sits on the left in one dialog, they\'ll tap left to cancel in the next. Flip the order and someone deletes a note by accident.',
   s:'NN/g, Consistency and Standards · Tognazzini, Consistency'},
  {q:'Both icons remove an item. What changed?',
-  a:scr('Screen A','Nominees',`<div class="item">Remove nominee${ic.trash}</div><div class="item">Remove nominee${ic.trash}</div>`),
-  b:scr('Screen B','Riders',`<div class="item">Remove rider${ic.x}</div><div class="item">Remove rider${ic.x}</div>`),
+  a:scr('Screen A','Cart',`<div class="item">Sneakers${ic.trash}</div><div class="item">Backpack${ic.trash}</div>`),
+  b:scr('Screen B','Wishlist',`<div class="item">Sneakers${ic.x}</div><div class="item">Backpack${ic.x}</div>`),
   o:['The icon','The text','Nothing, they\'re fine'],c:0,
   t:'The icon changed.',
-  w:'A bin means "delete" and an X usually means "close" or "dismiss". Same action, two icons, and users can\'t tell if the X removes the rider or just hides it.',
+  w:'A bin means "delete" and an X usually means "close" or "dismiss". Same action, two icons, and users can\'t tell if the X removes the item or just hides it.',
   s:'Nielsen heuristic 4 · Shneiderman golden rule 1'},
  {q:'In Screen B, the icon at the top opens search. What\'s wrong?',
-  a:scr('Screen A','Find a plan',`<div class="bar" style="border:1px solid var(--line);border-radius:12px;padding:8px">Search plans${ic.search}</div><div class="ln m"></div><div class="ln s"></div><div class="ln m"></div>`),
-  b:scr('Screen B','Find a plan',`<div class="bar" style="border:1px solid var(--line);border-radius:12px;padding:8px">Explore${ic.compass}</div><div class="ln m"></div><div class="ln s"></div><div class="ln m"></div>`),
+  a:scr('Screen A','Shop',`<div class="bar" style="border:1px solid var(--line);border-radius:12px;padding:8px">Search${ic.search}</div><div class="ln m"></div><div class="ln s"></div><div class="ln m"></div>`),
+  b:scr('Screen B','Shop',`<div class="bar" style="border:1px solid var(--line);border-radius:12px;padding:8px">Explore${ic.compass}</div><div class="ln m"></div><div class="ln s"></div><div class="ln m"></div>`),
   o:['Nothing, it\'s on brand','It breaks a convention users learned in other apps','It\'s the wrong size'],c:1,
   t:'It breaks external consistency.',
   w:'Your users spend most of their time in other apps, where search is a magnifying glass. A clever icon makes them hunt for something they already know how to find.',
@@ -294,7 +296,7 @@ function upd(){
   try{localStorage.setItem(KEY,JSON.stringify(boxes.map(b=>b.checked)))}catch(e){}
 }
 boxes.forEach(b=>b.addEventListener('change',upd));upd();
-{const m=document.getElementById('meter'),s=document.getElementById('meterSentinel');let t=0;const chk=()=>{t=0;m.classList.toggle('stuck',s.getBoundingClientRect().top<0)};addEventListener('scroll',()=>{if(!t)t=requestAnimationFrame(chk)},{passive:true});addEventListener('resize',chk);chk();}
+{const m=document.getElementById('meter'),s=document.getElementById('meterSentinel');let t=0;const chk=()=>{t=0;const st=s.getBoundingClientRect().top<0;m.classList.toggle('stuck',st);const dk=document.documentElement.classList.contains('dark');const tc=document.getElementById('themeColor');if(tc)tc.setAttribute('content',st?(dk?'#24232A':'#FCF6F4'):(dk?'#17161B':'#FBF0ED'))};addEventListener('scroll',()=>{if(!t)t=requestAnimationFrame(chk)},{passive:true});addEventListener('resize',chk);chk();}
 document.getElementById('reset').addEventListener('click',()=>{boxes.forEach(b=>b.checked=false);upd()});
 
 }

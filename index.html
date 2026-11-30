@@ -1,5 +1,5 @@
-<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>maria-ux · UX principles, one quiz at a time</title>
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" id="themeColor" content="#FBF0ED">
+<title>maria-ui-ux · AI builds the screens. You spot what's off.</title>
 <meta name="description" content="23 UX principles, each with a 2-minute quiz. A new one every Tuesday and Friday.">
 <meta property="og:title" content="UX principles, one quiz at a time"><meta property="og:description" content="23 UX principles, each with a 2-minute quiz. New every Tue & Fri.">
 <link rel="icon" href="favicon.svg">
@@ -44,8 +44,8 @@ html.dark .card{box-shadow:none}
 </style></head><body><main class="w">
 <button class="theme" id="theme" type="button" aria-label="Switch to dark mode"></button>
 <p class="hand">one principle at a time</p>
-<h1>Learn a UX principle, then test yourself.</h1>
-<p class="lead">23 principles that make products easier to use, from the classics to designing with AI. Each one comes with a 2-minute quiz and a checklist for your own product. New quiz every Tuesday and Friday.</p>
+<h1>AI builds the screens.<br>You spot what's off, before your users do.</h1>
+<p class="lead">23 principles for products that are easy to use: 16 timeless basics, 6 for designing with AI, and 1 bonus of my own. Each comes with a 2-minute quiz. New one every Tuesday and Friday.</p>
 
 <p class="label">Latest</p>
 <a class="card" href="consistency"><span class="num">1</span><span class="ct"><b>Strive for consistency<span class="new">New</span></b><span>Can you spot what's off?<br>2&#8209;minute quiz</span></span><svg class="go" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
@@ -65,7 +65,7 @@ const sun='<svg viewBox="0 0 52 52" fill="none" aria-hidden="true"><circle cx="2
 let chosen=null;try{chosen=localStorage.getItem('ux-quiz-theme')}catch(e){}
 const isDark=()=>root.classList.contains('dark');
 const paint=()=>{const d=isDark();tb.innerHTML=d?sun:moon;tb.setAttribute('aria-label',d?'Switch to light mode':'Switch to dark mode')};
-const apply=d=>{root.classList.toggle('dark',d);paint()};
+const apply=d=>{root.classList.toggle('dark',d);paint();const tc=document.getElementById('themeColor');if(tc)tc.setAttribute('content',d?'#17161B':'#FBF0ED')};
 apply(chosen?chosen==='dark':matchMedia('(prefers-color-scheme: dark)').matches);
 tb.addEventListener('click',()=>{const d=!isDark();chosen=d?'dark':'light';try{localStorage.setItem('ux-quiz-theme',chosen)}catch(e){}apply(d)});}
 </script>
