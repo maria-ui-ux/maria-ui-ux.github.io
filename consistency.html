@@ -84,7 +84,8 @@ h2{font-size:28px;line-height:1.1;text-wrap:balance}
 .ghostbtn{height:48px;padding:0 20px;display:inline-flex;align-items:center;justify-content:center;transition:background .2s,border-color .2s;border:1.5px solid var(--line);border-radius:999px;background:var(--ghost)}
 
 /* audit */
-.meter{margin-top:20px;background:var(--card);padding:18px 20px;position:sticky;top:10px;z-index:2;box-shadow:var(--shadow)}
+.meter{margin-top:20px;background:var(--card);padding:18px 20px;box-shadow:var(--shadow)}
+.meter.end{margin-top:28px}
 .meter .top{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}
 .meter .n{font-size:28px;color:var(--accent);font-variant-numeric:tabular-nums}
 .track{height:10px;border-radius:999px;background:var(--line);margin-top:10px;overflow:hidden}
@@ -148,6 +149,11 @@ footer .hand{font-size:24px;display:block;margin-bottom:6px}
       <p class="verdict" id="verdict">Start ticking to see where you stand.</p>
     </div>
     <div id="groups"></div>
+    <div class="meter sq end" aria-live="polite">
+      <div class="top"><span>Your result</span><span class="n" id="scoreN2">0 / 15</span></div>
+      <div class="track"><div class="fill" id="fill2"></div></div>
+      <p class="verdict" id="verdict2">Start ticking to see where you stand.</p>
+    </div>
     <button class="ghostbtn reset" id="reset" type="button">Clear my ticks</button>
   </section>
 
@@ -277,6 +283,7 @@ function upd(){
   document.getElementById('scoreN').textContent=c+' / '+total;
   document.getElementById('fill').style.width=(p*100)+'%';
   document.getElementById('verdict').textContent=c===0?'Start ticking to see where you stand.':p===1?'Fully consistent. Rare, and worth protecting as the team grows.':p>=.75?'Strong. A few gaps, usually the quickest wins in a redesign.':p>=.45?'Mixed. Users are probably hesitating in places you haven\'t noticed.':'Lots of drift. This is the kind of thing a focused audit fixes fast.';
+  document.getElementById('scoreN2').textContent=document.getElementById('scoreN').textContent;document.getElementById('fill2').style.width=document.getElementById('fill').style.width;document.getElementById('verdict2').textContent=document.getElementById('verdict').textContent;
   try{localStorage.setItem(KEY,JSON.stringify(boxes.map(b=>b.checked)))}catch(e){}
 }
 boxes.forEach(b=>b.addEventListener('change',upd));upd();
