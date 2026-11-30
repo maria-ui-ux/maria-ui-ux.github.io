@@ -31,7 +31,11 @@ a{color:var(--accent)}
 .band{padding:clamp(28px,5vw,56px) 0}
 .hand{font-family:var(--hand);color:var(--accent);font-size:20px;line-height:1}
 header.band{padding-bottom:12px;position:relative}
-.theme{position:absolute;top:clamp(20px,4vw,48px);right:0;width:44px;height:44px;padding:0;border:0;border-radius:50%;background:none;display:block}
+.back{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px 0 12px;margin-bottom:22px;border:1px solid var(--line);border-radius:999px;background:var(--card);color:var(--muted);font-size:15px;text-decoration:none;transition:background .2s,border-color .2s,color .2s}
+.back:hover{background:var(--hov);border-color:var(--hovline);color:var(--ink)}
+.back:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.back svg{width:18px;height:18px;flex:none}
+.theme{position:absolute;top:clamp(28px,5vw,56px);right:0;width:44px;height:44px;padding:0;border:0;border-radius:50%;background:none;display:block}
 .theme svg{width:44px;height:44px;display:block}
 .tb-bg{fill:var(--card);stroke:var(--line);stroke-width:1.5;transition:fill .2s,stroke .2s}.tb-moon,.tb-sun{stroke:#9A8F91;transition:stroke .2s}html.dark .tb-moon,html.dark .tb-sun{stroke:var(--muted)}
 .theme:hover .tb-bg{fill:var(--hov);stroke:var(--hovline)}
@@ -84,8 +88,14 @@ h2{font-size:28px;line-height:1.1;text-wrap:balance}
 .ghostbtn{height:48px;padding:0 20px;display:inline-flex;align-items:center;justify-content:center;transition:background .2s,border-color .2s;border:1.5px solid var(--line);border-radius:999px;background:var(--ghost)}
 
 /* audit */
-.meter{margin-top:20px;background:var(--card);padding:18px 20px;box-shadow:var(--shadow)}
-.meter.end{margin-top:28px}
+.meter{margin-top:20px;background:var(--card);padding:18px 20px;box-shadow:var(--shadow);position:sticky;top:0;z-index:5;transition:margin .25s ease,padding .25s ease,border-radius .25s ease,background .25s ease,box-shadow .25s ease}
+html{overflow-x:clip}
+@supports ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+.meter{background:linear-gradient(180deg,rgba(255,255,255,.42),rgba(255,255,255,.22));-webkit-backdrop-filter:blur(14px) saturate(200%) brightness(1.04);backdrop-filter:blur(14px) saturate(200%) brightness(1.04);border:1px solid rgba(255,255,255,.55);box-shadow:inset 0 1px 0 rgba(255,255,255,.85),inset 0 -1px 0 rgba(255,255,255,.25),0 8px 30px rgba(34,34,39,.08)}
+html.dark .meter{background:linear-gradient(180deg,rgba(60,56,72,.42),rgba(36,34,43,.24));border-color:rgba(255,255,255,.12);box-shadow:inset 0 1px 0 rgba(255,255,255,.14),inset 0 -1px 0 rgba(255,255,255,.04),0 8px 30px rgba(0,0,0,.4)}}
+.meter.stuck{margin-left:calc(50% - 50vw);margin-right:calc(50% - 50vw);padding:14px calc(50vw - 50% + 20px) 12px;border-radius:0;corner-shape:round;border-width:0 0 1px}
+.meter.stuck .n{font-size:24px}
+.meter.stuck .verdict{font-size:14px;margin-top:6px}
 .meter .top{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}
 .meter .n{font-size:28px;color:var(--accent);font-variant-numeric:tabular-nums}
 .track{height:10px;border-radius:999px;background:var(--line);margin-top:10px;overflow:hidden}
@@ -131,6 +141,7 @@ footer .hand{font-size:24px;display:block;margin-bottom:6px}
 <div class="wrap">
   <header class="band">
     <button class="theme" id="theme" type="button" aria-label="Switch to dark mode"></button>
+    <a class="back" href="./"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>All quizzes</a>
     <p class="hand">UX principle 1 of 23</p>
     <h1>Strive for consistency</h1>
     <p class="lede">Five pairs of screens. In each, the same action shows up twice, and something quietly changed. Spot it, then run the checklist on your own product.</p>
@@ -143,17 +154,13 @@ footer .hand{font-size:24px;display:block;margin-bottom:6px}
   <section class="band" id="audit" aria-labelledby="auditTitle">
     <h2 id="auditTitle">Now check your own product</h2>
     <p class="sub">Open your app or site next to this page. Tick each item that's already true everywhere, not just on most screens.</p>
-    <div class="meter sq">
+    <div id="meterSentinel" aria-hidden="true" style="height:1px;margin-bottom:-1px"></div>
+    <div class="meter sq" id="meter">
       <div class="top"><span>Your consistency score</span><span class="n" id="scoreN">0 / 15</span></div>
       <div class="track"><div class="fill" id="fill"></div></div>
       <p class="verdict" id="verdict">Start ticking to see where you stand.</p>
     </div>
     <div id="groups"></div>
-    <div class="meter sq end" aria-live="polite">
-      <div class="top"><span>Your result</span><span class="n" id="scoreN2">0 / 15</span></div>
-      <div class="track"><div class="fill" id="fill2"></div></div>
-      <p class="verdict" id="verdict2">Start ticking to see where you stand.</p>
-    </div>
     <button class="ghostbtn reset" id="reset" type="button">Clear my ticks</button>
   </section>
 
@@ -283,10 +290,10 @@ function upd(){
   document.getElementById('scoreN').textContent=c+' / '+total;
   document.getElementById('fill').style.width=(p*100)+'%';
   document.getElementById('verdict').textContent=c===0?'Start ticking to see where you stand.':p===1?'Fully consistent. Rare, and worth protecting as the team grows.':p>=.75?'Strong. A few gaps, usually the quickest wins in a redesign.':p>=.45?'Mixed. Users are probably hesitating in places you haven\'t noticed.':'Lots of drift. This is the kind of thing a focused audit fixes fast.';
-  document.getElementById('scoreN2').textContent=document.getElementById('scoreN').textContent;document.getElementById('fill2').style.width=document.getElementById('fill').style.width;document.getElementById('verdict2').textContent=document.getElementById('verdict').textContent;
   try{localStorage.setItem(KEY,JSON.stringify(boxes.map(b=>b.checked)))}catch(e){}
 }
 boxes.forEach(b=>b.addEventListener('change',upd));upd();
+{const m=document.getElementById('meter'),s=document.getElementById('meterSentinel');let t=0;const chk=()=>{t=0;m.classList.toggle('stuck',s.getBoundingClientRect().top<0)};addEventListener('scroll',()=>{if(!t)t=requestAnimationFrame(chk)},{passive:true});addEventListener('resize',chk);chk();}
 document.getElementById('reset').addEventListener('click',()=>{boxes.forEach(b=>b.checked=false);upd()});
 
 }
