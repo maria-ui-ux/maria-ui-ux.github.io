@@ -15,7 +15,7 @@ h1{font-weight:400;font-size:clamp(30px,8vw,40px);line-height:1.12;margin:0 0 14
 .lead{color:var(--muted);font-size:16px;line-height:1.55;margin:0 0 28px;text-wrap:pretty}
 .label{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--soft);margin:30px 0 10px}
 .card{display:flex;align-items:center;gap:14px;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px;text-decoration:none;color:inherit;box-shadow:0 10px 30px rgba(34,34,39,.06);transition:background .15s,border-color .15s}
-a.card:hover{background:var(--hov);border-color:var(--hovline)}
+@media (hover:hover) and (pointer:fine){a.card:hover{background:var(--hov);border-color:var(--hovline)}}
 .num{width:52px;height:52px;flex:none;display:grid;place-items:center;background:var(--tint);color:var(--accent);border-radius:16px;font-size:24px}
 .ct{flex:1;min-width:0}.ct b{display:block;font-weight:400;font-size:18px;margin-bottom:3px}.ct span{color:var(--muted);font-size:13px}
 .new{font-size:11px;color:var(--accent);background:var(--tint);border-radius:999px;padding:3px 9px;margin-left:6px;vertical-align:2px}
@@ -27,9 +27,9 @@ a.card:hover{background:var(--hov);border-color:var(--hovline)}
 .bar{display:block;height:6px;background:var(--panel);border-radius:999px;overflow:hidden;margin-top:8px}.bar i{display:block;height:100%;background:var(--brand);border-radius:999px}
 footer{margin-top:40px;padding-top:24px;border-top:1px solid var(--line);color:var(--muted);font-size:13px}
 .sig{display:inline-flex;align-items:center;gap:8px;margin-top:12px;min-height:40px;padding:4px 14px 4px 4px;background:var(--card);border:1px solid var(--line);border-radius:999px;text-decoration:none;color:var(--muted);font-size:15px;transition:background .15s,border-color .15s}
-.sig:hover{background:var(--hov);border-color:var(--hovline)}
+@media (hover:hover) and (pointer:fine){.sig:hover{background:var(--hov);border-color:var(--hovline)}}
 .sig .rl{font-size:13px;color:var(--soft)}.sig .li{width:15px;height:15px;color:var(--soft);flex:none}
-.av{position:relative;width:28px;height:28px;flex:none;border-radius:50%;overflow:hidden}.av img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.av .wink{opacity:0}.sig:hover .av .wink{opacity:1}
+.av{position:relative;width:28px;height:28px;flex:none;border-radius:50%;overflow:hidden}.av img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.av .wink{opacity:0}@media (hover:hover) and (pointer:fine){.sig:hover .av .wink{opacity:1}}
 @supports (corner-shape:squircle){.card{corner-shape:squircle;border-radius:36px}.num{corner-shape:squircle;border-radius:28px}}
 a:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
 html.dark{color-scheme:dark;--bg:#17161B;--panel:#1F1D25;--card:#24222B;--ink:#F2F1EE;--muted:#A3A2AD;--soft:#7E7C88;--line:#34333E;--accent:#BB96F9;--tint:#2C2540;--hov:#2C2A33;--hovline:#4A4855}
@@ -38,9 +38,11 @@ html.dark .card{box-shadow:none}
 .theme{position:absolute;top:36px;right:20px;width:44px;height:44px;padding:0;border:0;border-radius:50%;background:none;cursor:pointer}
 .theme svg{width:44px;height:44px;display:block}
 .tb-bg{fill:var(--card);stroke:var(--line);stroke-width:1.5;transition:fill .2s,stroke .2s}.tb-moon,.tb-sun{stroke:#9A8F91}html.dark .tb-moon,html.dark .tb-sun{stroke:var(--muted)}
-.theme:hover .tb-bg{fill:var(--hov);stroke:var(--hovline)}
+@media (hover:hover) and (pointer:fine){.theme:hover .tb-bg{fill:var(--hov);stroke:var(--hovline)}}
 .theme:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
 .hand{padding-right:56px}
+a.card:active,.sig:active,.theme:active .tb-bg{background:var(--hov);fill:var(--hov)}
+*{-webkit-tap-highlight-color:transparent}
 </style></head><body><main class="w">
 <button class="theme" id="theme" type="button" aria-label="Switch to dark mode"></button>
 <p class="hand">one principle at a time</p>

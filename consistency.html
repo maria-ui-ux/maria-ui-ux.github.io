@@ -33,13 +33,13 @@ a{color:var(--accent)}
 .hand{font-family:var(--hand);color:var(--accent);font-size:20px;line-height:1}
 header.band{padding-bottom:12px;position:relative}
 .back{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px 0 12px;margin-bottom:22px;border:1px solid var(--line);border-radius:999px;background:var(--card);color:var(--muted);font-size:15px;text-decoration:none;transition:background .2s,border-color .2s,color .2s}
-.back:hover{background:var(--hov);border-color:var(--hovline);color:var(--ink)}
+@media (hover:hover) and (pointer:fine){.back:hover{background:var(--hov);border-color:var(--hovline);color:var(--ink)}}
 .back:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
 .back svg{width:18px;height:18px;flex:none}
 .theme{position:absolute;top:clamp(28px,5vw,56px);right:0;width:44px;height:44px;padding:0;border:0;border-radius:50%;background:none;display:block}
 .theme svg{width:44px;height:44px;display:block}
 .tb-bg{fill:var(--card);stroke:var(--line);stroke-width:1.5;transition:fill .2s,stroke .2s}.tb-moon,.tb-sun{stroke:#9A8F91;transition:stroke .2s}html.dark .tb-moon,html.dark .tb-sun{stroke:var(--muted)}
-.theme:hover .tb-bg{fill:var(--hov);stroke:var(--hovline)}
+@media (hover:hover) and (pointer:fine){.theme:hover .tb-bg{fill:var(--hov);stroke:var(--hovline)}}
 header.band .hand{padding-right:56px}
 h1{font-size:clamp(28px,7vw,40px);line-height:1.05;text-wrap:balance;margin-top:8px}
 .lede{color:var(--muted);margin-top:14px;max-width:56ch;font-size:16px}
@@ -69,8 +69,8 @@ h2{font-size:28px;line-height:1.1;text-wrap:balance}
 .item svg{width:18px;height:18px;flex:none;color:var(--bad)}
 .opts{display:grid;gap:10px;margin-top:16px}
 .opt{text-align:left;min-height:48px;padding:12px 16px;background:var(--bg);border:1.5px solid var(--line);border-radius:16px;transition:border-color .2s,background .2s}
-.opt:hover:not(:disabled),.checks label:hover,.ghostbtn:hover{background:var(--hov);border-color:var(--hovline)}
-.next:hover{filter:brightness(.92)}
+@media (hover:hover) and (pointer:fine){.opt:hover:not(:disabled),.checks label:hover,.ghostbtn:hover{background:var(--hov);border-color:var(--hovline)}}
+@media (hover:hover) and (pointer:fine){.next:hover{filter:brightness(.92)}}
 .opt:disabled{cursor:default}
 .opt.right{border-color:var(--ok);background:var(--okbg)}.opt.wrong{border-color:var(--bad);background:var(--badbg)}
 .why{margin-top:16px;padding:14px 16px;background:var(--tint);border-radius:16px;display:none}
@@ -94,8 +94,8 @@ html{overflow-x:clip}
 @supports ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
 .meter{background:rgba(255,255,255,.30);-webkit-backdrop-filter:blur(20px) saturate(180%);backdrop-filter:blur(20px) saturate(180%);border:1px solid rgba(34,34,39,.10);box-shadow:inset 0 1px 0 rgba(255,255,255,.85),inset 0 0 0 1px rgba(255,255,255,.35),0 2px 6px rgba(34,34,39,.05),0 10px 24px rgba(34,34,39,.06)}
 html.dark .meter{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.14);box-shadow:inset 0 1px 0 rgba(255,255,255,.12),inset 0 0 0 1px rgba(255,255,255,.04),0 2px 6px rgba(0,0,0,.3),0 10px 24px rgba(0,0,0,.35)}}
-.meter.stuck{margin-left:calc(50% - 50vw);margin-right:calc(50% - 50vw);padding:calc(14px + env(safe-area-inset-top,0px)) calc(50vw - 50% + 20px) 12px;border-radius:0;corner-shape:round;border-width:0 0 1px;box-shadow:inset 0 -1px 0 rgba(255,255,255,.6),0 6px 18px rgba(34,34,39,.06)}
-html.dark .meter.stuck{box-shadow:0 1px 0 rgba(0,0,0,.4),0 8px 24px rgba(0,0,0,.4),inset 0 -1px 1px rgba(255,255,255,.12)}
+@media (max-width:760px){.meter.stuck{margin-left:calc(50% - 50vw);margin-right:calc(50% - 50vw);padding:calc(14px + env(safe-area-inset-top,0px)) calc(50vw - 50% + 20px) 12px;border-radius:0;corner-shape:round;border-width:0 0 1px;box-shadow:inset 0 -1px 0 rgba(255,255,255,.6),0 6px 18px rgba(34,34,39,.06)}html.dark .meter.stuck{box-shadow:0 1px 0 rgba(0,0,0,.4),0 8px 24px rgba(0,0,0,.4),inset 0 -1px 1px rgba(255,255,255,.12)}}
+@media (min-width:761px){.meter{top:12px}.meter.stuck{padding:14px 20px 12px}}
 .meter.stuck .n{font-size:24px}
 .meter.stuck .verdict{font-size:14px;margin-top:6px}
 .meter .top{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}
@@ -122,10 +122,10 @@ footer .hand{font-size:24px;display:block;margin-bottom:6px}
 
 
 .sig{display:inline-flex;align-items:center;gap:8px;margin-top:14px;min-height:40px;padding:4px 14px 4px 4px;background:var(--card);border:1px solid var(--line);border-radius:999px;text-decoration:none;color:var(--muted);font-size:15px;transition:background .2s,border-color .2s}
-.sig:hover{background:var(--hov);border-color:var(--hovline)}
+@media (hover:hover) and (pointer:fine){.sig:hover{background:var(--hov);border-color:var(--hovline)}}
 .sig .rl{font-size:13px;color:var(--soft)}.sig .li{width:15px;height:15px;color:var(--soft);flex:none}
 .sig .av{border:0}
-.av{position:relative;width:28px;height:28px;flex:none;border-radius:50%;overflow:hidden;border:1px solid var(--line)}.av img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.av .wink{opacity:0}.sig:hover .av .wink{opacity:1}
+.av{position:relative;width:28px;height:28px;flex:none;border-radius:50%;overflow:hidden;border:1px solid var(--line)}.av img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.av .wink{opacity:0}@media (hover:hover) and (pointer:fine){.sig:hover .av .wink{opacity:1}}
 
 .foot1{font-size:13px}
 
@@ -138,6 +138,8 @@ footer .hand{font-size:24px;display:block;margin-bottom:6px}
 @media (max-width:420px){.quiz{padding:14px}.screens{gap:8px;padding:8px}.scr{padding:12px;gap:10px;min-height:180px}.scr .tag{font-size:16px}.bar{font-size:12px;gap:4px;padding-bottom:6px}.bar svg{width:15px;height:15px}.modal{padding:10px 10px 12px;gap:8px;font-size:11px}.row2{gap:5px}.mb{font-size:11px;height:32px;padding:0 6px;border-radius:10px;white-space:nowrap;min-width:0}.row2 .mb{font-size:10.5px;height:30px;padding:1px 0 0;border-radius:9px;flex:1 1 0;letter-spacing:0}.item{font-size:11px;padding:8px 10px}.fld{font-size:11px}.qtext{font-size:19px}.opt{min-height:46px;padding:11px 14px}}
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+.back:active,.opt:active:not(:disabled),.ghostbtn:active,.sig:active{background:var(--hov)}.next:active{filter:brightness(.92)}.theme:active .tb-bg{fill:var(--hov)}
+*{-webkit-tap-highlight-color:transparent}
 </style>
 </head>
 <body>
