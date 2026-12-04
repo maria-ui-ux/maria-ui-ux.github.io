@@ -111,6 +111,16 @@ h2{font-size:28px;line-height:1.1;text-wrap:balance}
 @media (max-width:420px){.cit{font-size:11px;padding:7px 0}}
 @media (max-width:420px){.toast.warn{font-size:10.5px}}
 
+.back,.opt,.ghostbtn,.sig,.theme{transition:border-color .2s,background .2s,transform .1s}
+:root{--press:#F3DCD6}html.dark{--press:#3A3844}
+.opt.right,.opt.wrong{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.opt .mk{flex:none;width:20px;height:20px}
+.opt.right .mk{color:var(--ok)}.opt.wrong .mk{color:var(--bad)}
+.vd{display:inline-flex;align-items:center;gap:6px;font-size:13px;letter-spacing:.04em;text-transform:uppercase;margin-bottom:6px;padding:3px 10px;border-radius:999px;margin-right:8px}
+.vd.ok{background:var(--okbg);color:var(--ok)}.vd.no{background:var(--badbg);color:var(--bad)}
+.saved{margin-top:4px;font-size:12px;color:var(--soft)}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+
 /* audit */
 .meter{margin-top:20px;background:var(--card);padding:18px 20px;box-shadow:var(--shadow);position:sticky;top:0;z-index:5;transition:margin .25s ease,padding .25s ease,border-radius .25s ease,background .25s ease,box-shadow .25s ease}
 html{overflow-x:clip}
@@ -161,7 +171,7 @@ footer .hand{font-size:24px;display:block;margin-bottom:6px}
 @media (max-width:420px){.quiz{padding:14px}.screens{gap:8px;padding:8px}.scr{padding:12px;gap:10px;min-height:180px}.scr .tag{font-size:16px}.bar{font-size:12px;gap:4px;padding-bottom:6px}.bar svg{width:15px;height:15px}.modal{padding:10px 10px 12px;gap:8px;font-size:11px}.row2{gap:5px}.mb{font-size:11px;height:32px;padding:0 6px;border-radius:10px;white-space:nowrap;min-width:0}.row2 .mb{font-size:10.5px;height:30px;padding:1px 0 0;border-radius:9px;flex:1 1 0;letter-spacing:0}.item{font-size:11px;padding:8px 10px}.fld{font-size:11px}.qtext{font-size:19px}.opt{min-height:46px;padding:11px 14px}}
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
-.back:active,.opt:active:not(:disabled),.ghostbtn:active,.sig:active{background:var(--hov)}.next:active{filter:brightness(.92)}.theme:active .tb-bg{fill:var(--hov)}
+.back:active,.opt:active:not(:disabled),.ghostbtn:active,.sig:active{background:var(--press);transform:scale(.98)}.next:active{filter:brightness(.92)}.theme:active .tb-bg{fill:var(--press)}.theme:active{transform:scale(.94)}
 *{-webkit-tap-highlight-color:transparent}
 </style>
 </head>
@@ -177,6 +187,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 
   <section class="band" style="padding-top:12px" aria-label="Quiz">
     <div class="quiz sq" id="quiz" aria-live="polite"></div>
+    <p class="sr-only" id="qStatus" role="status" aria-live="polite"></p>
   </section>
 
   <section class="band" id="audit" aria-labelledby="auditTitle">
@@ -187,6 +198,8 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
       <div class="top"><span>Your visibility score</span><span class="n" id="scoreN">0 / 16</span></div>
       <div class="track"><div class="fill" id="fill"></div></div>
       <p class="verdict" id="verdict">Start ticking to see where you stand.</p>
+      <p class="saved" id="saved" hidden>Saved on this device</p>
+      <p class="sr-only" id="meterStatus" role="status" aria-live="polite"></p>
     </div>
     <div id="groups"></div>
     <button class="ghostbtn reset" id="reset" type="button">Clear my ticks</button>
@@ -283,7 +296,9 @@ function show(){
 function pick(k){
   const r=rounds[i],ok=k===r.c;
   if(ok)score++;marks[i]=ok;
-  quiz.querySelectorAll('.opt').forEach(b=>{b.disabled=true;const n=+b.dataset.k;if(n===r.c)b.classList.add('right');else if(n===k)b.classList.add('wrong')});
+  quiz.querySelectorAll('.opt').forEach(b=>{b.disabled=true;const n=+b.dataset.k;if(n===r.c){b.classList.add('right');b.insertAdjacentHTML('beforeend',`<svg class="mk" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>`)}else if(n===k){b.classList.add('wrong');b.insertAdjacentHTML('beforeend',`<svg class="mk" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg>`)}});
+  const why=document.getElementById('why');why.insertAdjacentHTML('afterbegin',`<span class="vd ${ok?'ok':'no'}">${ok?'Correct':'Not quite'}</span>`);
+  document.getElementById('qStatus').textContent=(ok?'Correct. ':'Not quite. The answer is: '+r.o[r.c]+'. ')+r.t;
   quiz.querySelector('.dots').outerHTML=dots();
   document.getElementById('why').classList.add('show');
   const nx=document.getElementById('next');nx.classList.add('show');nx.focus();
@@ -327,9 +342,10 @@ function upd(){
   document.getElementById('scoreN').textContent=c+' / '+total;
   document.getElementById('fill').style.width=(p*100)+'%';
   document.getElementById('verdict').textContent=c===0?'Start ticking to see where you stand.':p===1?'Fully visible. People always know what\'s going on. Keep it that way as features grow.':p>=.75?'Strong. A few quiet spots, usually quick fixes.':p>=.45?'Mixed. Some screens probably leave people guessing.':'Lots of silence. People are likely tapping twice or giving up. These are usually quick wins.';
+  document.getElementById('saved').hidden=c===0;if(upd.ready)document.getElementById('meterStatus').textContent=c+' of '+total+' ticked. '+document.getElementById('verdict').textContent;
   try{localStorage.setItem(KEY,JSON.stringify(boxes.map(b=>b.checked)))}catch(e){}
 }
-boxes.forEach(b=>b.addEventListener('change',upd));upd();
+boxes.forEach(b=>b.addEventListener('change',upd));upd();upd.ready=true;
 {const m=document.getElementById('meter'),s=document.getElementById('meterSentinel');let t=0;const chk=()=>{t=0;const st=s.getBoundingClientRect().top<0;m.classList.toggle('stuck',st);const dk=document.documentElement.classList.contains('dark');const tc=document.getElementById('themeColor');if(tc)tc.setAttribute('content',st?(dk?'#24232A':'#FCF6F4'):(dk?'#17161B':'#FBF0ED'))};addEventListener('scroll',()=>{if(!t)t=requestAnimationFrame(chk)},{passive:true});addEventListener('resize',chk);chk();}
 document.getElementById('reset').addEventListener('click',()=>{boxes.forEach(b=>b.checked=false);upd()});
 

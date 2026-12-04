@@ -42,7 +42,9 @@ html.dark .card{box-shadow:none}
 @media (hover:hover) and (pointer:fine){.theme:hover .tb-bg{fill:var(--hov);stroke:var(--hovline)}}
 .theme:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
 .hand{padding-right:56px}
-a.card:active,.sig:active,.theme:active .tb-bg{background:var(--hov);fill:var(--hov)}
+a.card:active,.sig:active{background:var(--press);transform:scale(.98)}.theme:active .tb-bg{fill:var(--press)}.theme:active{transform:scale(.94)}
+.card,.sig,.theme{transition:background .15s,border-color .15s,transform .1s}
+:root{--press:#F3DCD6}html.dark{--press:#3A3844}
 *{-webkit-tap-highlight-color:transparent}
 </style></head><body><main class="w">
 <button class="theme" id="theme" type="button" aria-label="Switch to dark mode"></button>
