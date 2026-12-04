@@ -301,7 +301,11 @@ function pick(k){
   document.getElementById('qStatus').textContent=(ok?'Correct. ':'Not quite. The answer is: '+r.o[r.c]+'. ')+r.t;
   quiz.querySelector('.dots').outerHTML=dots();
   document.getElementById('why').classList.add('show');
-  const nx=document.getElementById('next');nx.classList.add('show');nx.focus();
+  const nx=document.getElementById('next');nx.classList.add('show');nx.focus({preventScroll:true});
+  requestAnimationFrame(()=>{const w=document.getElementById('why').getBoundingClientRect(),n=nx.getBoundingClientRect(),pk=(quiz.querySelector('.opt.wrong')||quiz.querySelector('.opt.right')).getBoundingClientRect();
+    const need=n.bottom+16-innerHeight;if(need<=0)return;
+    const room=pk.top-16;const d=Math.min(need,Math.max(room,w.top-16));
+    if(d>0)scrollBy({top:d,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})});
 }
 function finish(){
   const msg=score===rounds.length?'Sharp eye. You notice when a screen goes quiet, which is exactly when users start to worry.':score>=4?'Good instincts. The ones you missed are easy to overlook when you already know the app is working.':'These are easy to miss when you know the app works. The checklist below helps you see it like a first-time user.';

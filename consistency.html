@@ -271,7 +271,11 @@ function pick(k){
   document.getElementById('qStatus').textContent=(ok?'Correct. ':'Not quite. The answer is: '+r.o[r.c]+'. ')+r.t;
   quiz.querySelector('.dots').outerHTML=dots();
   document.getElementById('why').classList.add('show');
-  const nx=document.getElementById('next');nx.classList.add('show');nx.focus();
+  const nx=document.getElementById('next');nx.classList.add('show');nx.focus({preventScroll:true});
+  requestAnimationFrame(()=>{const w=document.getElementById('why').getBoundingClientRect(),n=nx.getBoundingClientRect(),pk=(quiz.querySelector('.opt.wrong')||quiz.querySelector('.opt.right')).getBoundingClientRect();
+    const need=n.bottom+16-innerHeight;if(need<=0)return;
+    const room=pk.top-16;const d=Math.min(need,Math.max(room,w.top-16));
+    if(d>0)scrollBy({top:d,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})});
 }
 function finish(){
   const msg=score===5?'Sharp eye. You\'d catch these in a design review before they ever ship.':score>=3?'Good instincts. The ones you missed are the kind that slip into real products all the time.':'These are easy to miss, which is exactly why they end up in so many apps. The checklist below makes them easier to spot.';
