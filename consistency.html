@@ -160,7 +160,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
     <a class="back" href="./"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>All quizzes</a>
     <p class="hand">UX principle 1 of 23</p>
     <h1>Strive for consistency</h1>
-    <p class="lede">Five pairs of screens. In each, the same action shows up twice, and something quietly changed. Spot it, then run the checklist on your own product.</p>
+    <p class="lede">Five pairs of screens, about 2 minutes. In each, the same action shows up twice, and something quietly changed. Spot it, then run the checklist on your own product.</p>
   </header>
 
   <section class="band" style="padding-top:12px" aria-label="Quiz">
@@ -251,6 +251,9 @@ const rounds=[
 ];
 const quiz=document.getElementById('quiz');
 let i=0,score=0,marks=[];
+const QK='ux-quiz-progress-'+(location.pathname.split('/').pop().replace('.html','')||'quiz');
+const saveQ=d=>{try{localStorage.setItem(QK,JSON.stringify({i,score,marks,done:!!d}))}catch(e){}};
+let resumed=null;try{resumed=JSON.parse(localStorage.getItem(QK)||'null')}catch(e){}
 const dots=()=>`<div class="dots" aria-hidden="true">${rounds.map((_,k)=>`<i class="${marks[k]===true?'ok':marks[k]===false?'no':k===i?'on':''}"></i>`).join('')}</div>`;
 function focusQ(){document.getElementById('qStatus').textContent='';const q=quiz.querySelector('.qtext,.result .big');if(q){q.setAttribute('tabindex','-1');q.focus({preventScroll:true})}}
 function show(){
@@ -263,11 +266,11 @@ function show(){
   <div class="why" id="why"><strong>${r.t}</strong>${r.w}</div>
   <button class="next" id="next" type="button">${i===rounds.length-1?'See how I did':'Next pair'}</button>`;
   quiz.querySelectorAll('.opt').forEach(b=>b.addEventListener('click',()=>pick(+b.dataset.k)));
-  document.getElementById('next').addEventListener('click',()=>{i++;show();focusQ();quiz.scrollIntoView({block:'start',behavior:'smooth'})});
+  document.getElementById('next').addEventListener('click',()=>{i++;saveQ();show();focusQ();quiz.scrollIntoView({block:'start',behavior:'smooth'})});
 }
 function pick(k){
   const r=rounds[i],ok=k===r.c;
-  if(ok)score++;marks[i]=ok;
+  if(ok)score++;marks[i]=ok;saveQ();
   quiz.querySelectorAll('.opt').forEach(b=>{b.disabled=true;const n=+b.dataset.k;if(n===r.c){b.classList.add('right');b.insertAdjacentHTML('beforeend',`<svg class="mk" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>`)}else if(n===k){b.classList.add('wrong');b.insertAdjacentHTML('beforeend',`<svg class="mk" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg>`)}});
   const why=document.getElementById('why');why.insertAdjacentHTML('afterbegin',`<span class="vd ${ok?'ok':'no'}">${ok?'Correct':'Not quite'}</span>`);
   document.getElementById('qStatus').textContent=(ok?'Correct. ':'Not quite. The answer is: '+r.o[r.c]+'. ')+r.t;
@@ -280,11 +283,13 @@ function pick(k){
     if(d>0)scrollBy({top:d,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})});
 }
 function finish(){
+  saveQ(true);
   const msg=score===5?'Sharp eye. You\'d catch these in a design review before they ever ship.':score>=3?'Good instincts. The ones you missed are the kind that slip into real products all the time.':'These are easy to miss, which is exactly why they end up in so many apps. The checklist below makes them easier to spot.';
   quiz.innerHTML=`<div class="result">${dots()}<p class="hand" style="margin-top:18px">You spotted</p><p class="big">${score} / ${rounds.length}</p><p>${msg}</p>
   <div class="btns"><a class="next show" href="#audit">Check my product</a><button class="ghostbtn" id="again" type="button">Try again</button></div></div>`;
-  document.getElementById('again').addEventListener('click',()=>{i=0;score=0;marks=[];show();focusQ()});
+  document.getElementById('again').addEventListener('click',()=>{i=0;score=0;marks=[];saveQ();show();focusQ()});
 }
+if(resumed&&Array.isArray(resumed.marks)){marks=resumed.marks;score=resumed.score||0;i=resumed.done?rounds.length:Math.min(resumed.i+(marks[resumed.i]!==undefined&&marks[resumed.i]!==null?1:0),rounds.length)}
 show();
 
 const groups=[
