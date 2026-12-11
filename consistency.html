@@ -173,7 +173,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
     <p class="sub">Open your app or site next to this page. Tick each item that's already true everywhere, not just on most screens.</p>
     <div id="meterSentinel" aria-hidden="true" style="height:1px;margin-bottom:-1px"></div>
     <div class="meter sq" id="meter">
-      <div class="top"><span>Your consistency score</span><span class="n" id="scoreN">0 / 15</span></div>
+      <div class="top"><span>Your consistency score</span><span class="n" id="scoreN">0 / 16</span></div>
       <div class="track"><div class="fill" id="fill"></div></div>
       <p class="verdict" id="verdict">Start ticking to see where you stand.</p>
       <p class="saved" id="saved" hidden>Saved on this device</p>
@@ -290,6 +290,7 @@ show();
 const groups=[
  {h:'Inside your product',s:'Internal consistency: the same thing looks and works the same way on every screen.',items:[
   ['One label per action','"Sign in" is never also "Log in" or "Login" somewhere else.'],
+   ['What you see is what\'s announced','A button\'s spoken name starts with the words on screen, so someone using voice control can say "tap Share" and it works.'],
   ['One icon per meaning','The same icon always triggers the same action.'],
   ['Colour has one job','Your main-action colour is only used for main actions.'],
   ['Button order never flips','Primary and secondary buttons sit in the same order in every form, dialog and step.'],
@@ -309,7 +310,7 @@ const groups=[
 const gEl=document.getElementById('groups');let n=0;
 gEl.innerHTML=groups.map(g=>`<div class="group"><h3>${g.h}</h3><p class="sub">${g.s}</p><ul class="checks">${g.items.map(([t,d])=>{const id='c'+(n++);return `<li><label for="${id}"><input type="checkbox" id="${id}"><span>${t}<small>${d}</small></span></label></li>`}).join('')}</ul></div>`).join('');
 const boxes=[...gEl.querySelectorAll('input')],total=boxes.length;
-const KEY='ux-consistency-audit-v2';
+const KEY='ux-consistency-audit-v3';
 try{const saved=JSON.parse(localStorage.getItem(KEY)||'[]');boxes.forEach((b,k)=>b.checked=!!saved[k])}catch(e){}
 function upd(){
   const c=boxes.filter(b=>b.checked).length,p=c/total;

@@ -196,7 +196,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
     <p class="sub">Open your app or site next to this page. Tick each item that's already true everywhere, not just on most screens.</p>
     <div id="meterSentinel" aria-hidden="true" style="height:1px;margin-bottom:-1px"></div>
     <div class="meter sq" id="meter">
-      <div class="top"><span>Your visibility score</span><span class="n" id="scoreN">0 / 16</span></div>
+      <div class="top"><span>Your visibility score</span><span class="n" id="scoreN">0 / 17</span></div>
       <div class="track"><div class="fill" id="fill"></div></div>
       <p class="verdict" id="verdict">Start ticking to see where you stand.</p>
       <p class="saved" id="saved" hidden>Saved on this device</p>
@@ -327,6 +327,7 @@ const groups=[
   ['AI shows it\'s working','While AI is generating, people can see it\'s working and can stop it.']]},
  {h:'Where am I, what\'s on',s:'People can see their place and the current state at a glance.',items:[
   ['You are here','The current page or tab is clearly highlighted.'],
+   ['You can see where the keyboard is','Someone moving with the Tab key on a keyboard sees a clear outline on the button they\'re on, and it\'s never hidden under a sticky bar.'],
   ['Steps are numbered','Multi-step flows show where you are, like "Step 2 of 4".'],
   ['Choices stand out','What people pick, like a size, a filter or a plan, looks clearly different from the rest.'],
   ['Modes are obvious','It\'s clear when something special is on, like edit mode, recording or a muted mic.'],
@@ -341,7 +342,7 @@ const groups=[
 const gEl=document.getElementById('groups');let n=0;
 gEl.innerHTML=groups.map(g=>`<div class="group"><h3>${g.h}</h3><p class="sub">${g.s}</p><ul class="checks">${g.items.map(([t,d])=>{const id='c'+(n++);return `<li><label for="${id}"><input type="checkbox" id="${id}"><span>${t}<small>${d}</small></span></label></li>`}).join('')}</ul></div>`).join('');
 const boxes=[...gEl.querySelectorAll('input')],total=boxes.length;
-const KEY='ux-visibility-audit-v1';
+const KEY='ux-visibility-audit-v2';
 try{const saved=JSON.parse(localStorage.getItem(KEY)||'[]');boxes.forEach((b,k)=>b.checked=!!saved[k])}catch(e){}
 function upd(){
   const c=boxes.filter(b=>b.checked).length,p=c/total;
