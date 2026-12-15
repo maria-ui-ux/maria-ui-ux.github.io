@@ -105,7 +105,7 @@ let chosen=null;try{chosen=localStorage.getItem('ux-quiz-theme')}catch(e){}
 const isDark=()=>root.classList.contains('dark');
 const paint=()=>{const d=isDark();tb.innerHTML=d?sun:moon;tb.setAttribute('aria-label',d?'Switch to light mode':'Switch to dark mode')};
 const apply=d=>{root.classList.toggle('dark',d);paint();const tc=document.getElementById('themeColor');if(tc)tc.setAttribute('content',d?'#17161B':'#FBF0ED')};
-apply(chosen?chosen==='dark':matchMedia('(prefers-color-scheme: dark)').matches);
+apply(chosen?chosen==='dark':/Instagram|LinkedInApp/i.test(navigator.userAgent)&&matchMedia('(prefers-color-scheme: dark)').matches);
 tb.addEventListener('click',()=>{const d=!isDark();chosen=d?'dark':'light';try{localStorage.setItem('ux-quiz-theme',chosen)}catch(e){}apply(d)});}
 </script>
 </body></html>
