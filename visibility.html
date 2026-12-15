@@ -48,6 +48,7 @@ h2{font-size:1.75rem;line-height:1.1;text-wrap:balance}
 
 /* quiz */
 .quiz{background:var(--card);padding:clamp(18px,4vw,30px);box-shadow:var(--shadow)}
+.qnav{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:2px -4px -8px}.qlink{display:inline-flex;align-items:center;gap:4px;min-height:44px;padding:0 4px;border:0;background:none;color:var(--accent);font:inherit;font-size:0.875rem;cursor:pointer;text-underline-offset:3px}.qlink svg{width:16px;height:16px}@media (hover:hover) and (pointer:fine){.qlink:hover{text-decoration:underline}}.qnote{display:inline-flex;align-items:center;gap:2px;font-size:0.875rem;color:var(--muted)}.result .qnav{margin:10px -4px -10px}
 .qtop{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
 .dots{display:flex;gap:6px}
 .dots i{width:22px;height:6px;border-radius:999px;background:var(--line)}
@@ -99,7 +100,7 @@ h2{font-size:1.75rem;line-height:1.1;text-wrap:balance}
 .bub.in{align-self:flex-start;background:var(--panel);border-radius:14px 14px 14px 4px}
 .stat{align-self:flex-end;font-size:0.625rem;line-height:1;color:var(--muted);display:flex;gap:3px;align-items:center;margin-top:-4px}.stat svg{width:14px;height:14px;color:var(--brand)}
 .wait{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;font-size:0.75rem;color:var(--muted);text-align:center}
-.spin{width:28px;height:28px;border:3px solid var(--line);border-top-color:var(--brand);border-radius:50%;animation:spin 1s linear infinite}
+.spin{width:28px;height:28px;border:3px solid var(--line);border-top-color:var(--brand);border-radius:50%;animation:spin 1s linear 5}
 .wait .fld{width:100%;text-align:left}
 @keyframes spin{to{transform:rotate(360deg)}}
 @media (prefers-reduced-motion:reduce){.spin{animation:none}}
@@ -147,6 +148,8 @@ html.dark .meter{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,
 .checks label:has(input:checked),.checks label:has(input:checked):hover{border-color:var(--brand)}
 .checks span small{display:block;color:var(--muted);font-size:0.8125rem;margin-top:2px}
 .reset{margin-top:16px}
+.resetrow{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin-top:16px}.resetrow .reset{margin-top:0}.cleared{margin:0;display:flex;align-items:center;gap:2px;font-size:0.9375rem;color:var(--muted)}.cleared[hidden]{display:none}.undobtn{min-height:44px;padding:0 10px;border:0;background:none;color:var(--accent);font:inherit;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+
 
 .note{margin-top:16px;color:var(--muted);font-size:0.9375rem}
 footer{padding:30px 0 50px;color:var(--muted);font-size:0.9375rem;border-top:1px solid var(--line)}
@@ -203,7 +206,8 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
       <p class="sr-only" id="meterStatus" role="status" aria-live="polite"></p>
     </div>
     <div id="groups"></div>
-    <button class="ghostbtn reset" id="reset" type="button">Clear my ticks</button>
+    <div class="resetrow"><button class="ghostbtn reset" id="reset" type="button">Clear my ticks</button><p class="cleared" id="cleared" hidden>Ticks cleared.<button class="undobtn" id="undoClear" type="button">Undo</button></p></div>
+    <p class="sr-only" id="clearStatus" role="status" aria-live="polite"></p>
   </section>
 
 
@@ -280,47 +284,73 @@ const rounds=[
   w:'A spinner is fine for a couple of seconds. For longer waits, show how far along it is: steps, a percentage or time left. People wait more patiently when they can see the end.'}
 ];
 const quiz=document.getElementById('quiz');
-let i=0,score=0,marks=[];
+let i=0,score=0,marks=[],picks=[],view=null,undoQ=null;
 const QK='ux-quiz-progress-'+(location.pathname.split('/').pop().replace('.html','')||'quiz');
-const saveQ=d=>{try{localStorage.setItem(QK,JSON.stringify({i,score,marks,done:!!d}))}catch(e){}};
+const saveQ=d=>{try{localStorage.setItem(QK,JSON.stringify({i,score,marks,picks,done:!!d}))}catch(e){}};
 let resumed=null;try{resumed=JSON.parse(localStorage.getItem(QK)||'null')}catch(e){}
-const dots=()=>`<div class="dots" aria-hidden="true">${rounds.map((_,k)=>`<i class="${marks[k]===true?'ok':marks[k]===false?'no':k===i?'on':''}"></i>`).join('')}</div>`;
-function focusQ(){document.getElementById('qStatus').textContent='';const q=quiz.querySelector('.qtext,.result .big');if(q){q.setAttribute('tabindex','-1');q.focus({preventScroll:true})}}
-function show(){
-  if(i>=rounds.length){return finish()}
-  const r=rounds[i];
-  quiz.innerHTML=`<div class="qtop">${dots()}<span class="count">Pair ${i+1} of ${rounds.length}</span></div>
-  <p class="qtext">${r.q}</p>
-  <div class="screens sq">${r.a}${r.b}</div>
-  <div class="opts">${r.o.map((t,k)=>`<button class="opt" type="button" data-k="${k}">${t}</button>`).join('')}</div>
-  <div class="why" id="why"><strong>${r.t}</strong>${r.w}</div>
-  <button class="next" id="next" type="button">${i===rounds.length-1?'See how I did':'Next pair'}</button>`;
-  quiz.querySelectorAll('.opt').forEach(b=>b.addEventListener('click',()=>pick(+b.dataset.k)));
-  document.getElementById('next').addEventListener('click',()=>{i++;saveQ();show();focusQ();quiz.scrollIntoView({block:'start',behavior:'smooth'})});
+const motion=()=>matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth';
+const dots=()=>{const cur=view===null?i:view;return `<div class="dots" aria-hidden="true">${rounds.map((_,k)=>`<i class="${marks[k]===true?'ok':marks[k]===false?'no':k===cur?'on':''}"></i>`).join('')}</div>`};
+const MK={ok:`<svg class="mk" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>`,no:`<svg class="mk" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg>`,prev:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>`};
+const toQuiz=()=>{const r=quiz.getBoundingClientRect(),pad=Math.min(Math.max(12,r.left),24);scrollTo({top:Math.max(0,scrollY+r.top-pad),behavior:motion()})};
+const say=t=>{document.getElementById('qStatus').textContent=t};
+function focusQ(){say('');const q=quiz.querySelector('.qtext,.result .big');if(q){q.setAttribute('tabindex','-1');q.focus({preventScroll:true})}}
+const started=()=>marks.some(m=>m===true||m===false);
+function navHTML(k){
+  const prev=k>0?`<button class="qlink" type="button" data-nav="prev">${MK.prev}Previous</button>`:'<span></span>';
+  const end=undoQ&&!started()?`<span class="qnote">Started over.<button class="qlink" type="button" data-nav="undo">Undo</button></span>`:started()&&view===null&&i<rounds.length?`<button class="qlink" type="button" data-nav="restart">Start over</button>`:'';
+  return k>0||end?`<div class="qnav">${prev}${end}</div>`:'';
 }
+function setNav(k){const old=quiz.querySelector('.qnav');if(old)old.remove();const h=navHTML(k);if(h)(quiz.querySelector('.qtop')||quiz.querySelector('.result .dots')).insertAdjacentHTML('afterend',h)}
+quiz.addEventListener('click',e=>{const b=e.target.closest('[data-nav]');if(!b)return;const a=b.dataset.nav;
+  if(a==='prev'){const k=(view===null?Math.min(i,rounds.length):view)-1;view=k;render(k,true);focusQ();say('Pair '+(k+1)+', looking back. Your answer can\'t be changed.')}
+  else if(a==='restart'){undoQ={i,score,marks:[...marks],picks:[...picks]};i=0;score=0;marks=[];picks=[];saveQ();show();focusQ();say('Started over. Undo is at the top of the quiz.')}
+  else if(a==='undo'&&undoQ){const u=undoQ;undoQ=null;i=u.i;score=u.score;marks=u.marks;picks=u.picks;saveQ(i>=rounds.length);show();focusQ();say('Your earlier answers are back.')}
+});
+function lock(k){
+  const r=rounds[k],p=picks[k],ok=marks[k]===true;
+  quiz.querySelectorAll('.opt').forEach(b=>{b.disabled=true;const n=+b.dataset.k;if(n===r.c){b.classList.add('right');b.insertAdjacentHTML('beforeend',MK.ok)}else if(n===p){b.classList.add('wrong');b.insertAdjacentHTML('beforeend',MK.no)}});
+  const why=document.getElementById('why');why.insertAdjacentHTML('afterbegin',`<span class="vd ${ok?'ok':'no'}">${ok?'Correct':'Not quite'}</span>`);why.classList.add('show');
+  document.getElementById('next').classList.add('show');
+}
+function render(k,ro){
+  const r=rounds[k],last=k===rounds.length-1;
+  const label=ro?(k+1<Math.min(i,rounds.length)?'Next pair':i>=rounds.length?'Back to my score':'Back to pair '+(i+1)):(last?'See how I did':'Next pair');
+  quiz.innerHTML=`<div class="qtop">${dots()}<span class="count">Pair ${k+1} of ${rounds.length}${ro?' · looking back':''}</span></div>${navHTML(k)}
+  <p class="qtext">${r.q}</p>
+  <div class="screens sq">${r.a}${r.b}</div>${r.anim?`<button class="replay" type="button" id="replay"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.3-5.6"/><path d="M4 4v4h4"/></svg>Replay</button>`:''}
+  <div class="opts">${r.o.map((t,n)=>`<button class="opt" type="button" data-k="${n}">${t}</button>`).join('')}</div>
+  <div class="why" id="why"><strong>${r.t}</strong>${r.w}</div>
+  <button class="next" id="next" type="button">${label}</button>`;
+  const rp=document.getElementById('replay');if(rp)rp.addEventListener('click',()=>quiz.querySelectorAll('.seq').forEach(e=>e.replaceWith(e.cloneNode(true))));
+  if(marks[k]===true||marks[k]===false)lock(k);else quiz.querySelectorAll('.opt').forEach(b=>b.addEventListener('click',()=>pick(+b.dataset.k)));
+  document.getElementById('next').addEventListener('click',()=>{
+    if(ro){if(k+1<Math.min(i,rounds.length)){view=k+1;render(view,true)}else show()}
+    else{i++;saveQ();show()}
+    focusQ();toQuiz()});
+}
+function show(){view=null;if(i>=rounds.length)return finish();render(i,false)}
 function pick(k){
   const r=rounds[i],ok=k===r.c;
-  if(ok)score++;marks[i]=ok;saveQ();
-  quiz.querySelectorAll('.opt').forEach(b=>{b.disabled=true;const n=+b.dataset.k;if(n===r.c){b.classList.add('right');b.insertAdjacentHTML('beforeend',`<svg class="mk" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>`)}else if(n===k){b.classList.add('wrong');b.insertAdjacentHTML('beforeend',`<svg class="mk" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg>`)}});
-  const why=document.getElementById('why');why.insertAdjacentHTML('afterbegin',`<span class="vd ${ok?'ok':'no'}">${ok?'Correct':'Not quite'}</span>`);
-  document.getElementById('qStatus').textContent=(ok?'Correct. ':'Not quite. The answer is: '+r.o[r.c]+'. ')+r.t;
+  if(ok)score++;marks[i]=ok;picks[i]=k;undoQ=null;saveQ();
+  lock(i);setNav(i);
+  say((ok?'Correct. ':'Not quite. The answer is: '+r.o[r.c]+'. ')+r.t);
   quiz.querySelector('.dots').outerHTML=dots();
-  document.getElementById('why').classList.add('show');
-  const nx=document.getElementById('next');nx.classList.add('show');nx.focus({preventScroll:true});
+  const nx=document.getElementById('next');nx.focus({preventScroll:true});
   requestAnimationFrame(()=>{const w=document.getElementById('why').getBoundingClientRect(),n=nx.getBoundingClientRect(),pk=(quiz.querySelector('.opt.wrong')||quiz.querySelector('.opt.right')).getBoundingClientRect();
     const need=n.bottom+16-innerHeight;if(need<=0)return;
     const room=pk.top-16;const d=Math.min(need,Math.max(room,w.top-16));
-    if(d>0)scrollBy({top:d,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})});
+    if(d>0)scrollBy({top:d,behavior:motion()})});
 }
 function finish(){
-  saveQ(true);
+  view=null;saveQ(true);
   const msg=score===rounds.length?'Sharp eye. You notice when a screen goes quiet, which is exactly when users start to worry.':score>=4?'Good instincts. The ones you missed are easy to overlook when you already know the app is working.':'These are easy to miss when you know the app works. The checklist below helps you see it like a first-time user.';
-  quiz.innerHTML=`<div class="result">${dots()}<p class="hand" style="margin-top:18px">You spotted</p><p class="big">${score} / ${rounds.length}</p><p>${msg}</p>
+  quiz.innerHTML=`<div class="result">${dots()}${navHTML(rounds.length)}<p class="hand" style="margin-top:18px">You spotted</p><p class="big">${score} / ${rounds.length}</p><p>${msg}</p>
   <div class="btns"><a class="next show" href="#audit">Check my product</a><button class="ghostbtn" id="again" type="button">Try again</button></div></div>`;
-  document.getElementById('again').addEventListener('click',()=>{i=0;score=0;marks=[];saveQ();show();focusQ()});
+  document.getElementById('again').addEventListener('click',()=>{undoQ={i,score,marks:[...marks],picks:[...picks]};i=0;score=0;marks=[];picks=[];saveQ();show();focusQ();say('Started over. Undo is at the top of the quiz.')});
 }
-if(resumed&&Array.isArray(resumed.marks)){marks=resumed.marks;score=resumed.score||0;i=resumed.done?rounds.length:Math.min(resumed.i+(marks[resumed.i]!==undefined&&marks[resumed.i]!==null?1:0),rounds.length)}
+if(resumed&&Array.isArray(resumed.marks)){marks=resumed.marks;picks=Array.isArray(resumed.picks)?resumed.picks:[];score=resumed.score||0;i=resumed.done?rounds.length:Math.min(resumed.i+(marks[resumed.i]!==undefined&&marks[resumed.i]!==null?1:0),rounds.length)}
 show();
+
 
 const groups=[
  {h:'After every action',s:'Every tap, click or submit gets a visible response.',items:[
@@ -359,7 +389,11 @@ function upd(){
 }
 boxes.forEach(b=>b.addEventListener('change',upd));upd();upd.ready=true;
 {const m=document.getElementById('meter'),s=document.getElementById('meterSentinel');let t=0;const chk=()=>{t=0;const st=s.getBoundingClientRect().top<0;m.classList.toggle('stuck',st);const dk=document.documentElement.classList.contains('dark');const tc=document.getElementById('themeColor');if(tc)tc.setAttribute('content',st?(dk?'#24232A':'#FCF6F4'):(dk?'#17161B':'#FBF0ED'))};addEventListener('scroll',()=>{if(!t)t=requestAnimationFrame(chk)},{passive:true});addEventListener('resize',chk);chk();}
-document.getElementById('reset').addEventListener('click',()=>{boxes.forEach(b=>b.checked=false);upd()});
+{const rs=document.getElementById('reset'),cl=document.getElementById('cleared'),ub=document.getElementById('undoClear'),cs=document.getElementById('clearStatus');let prev=null;
+const hideU=()=>{prev=null;cl.hidden=true};
+rs.addEventListener('click',()=>{const p=boxes.map(b=>b.checked);if(!p.some(Boolean))return;boxes.forEach(b=>b.checked=false);upd();prev=p;cl.hidden=false;cs.textContent='Ticks cleared. Undo is next to the button.'});
+ub.addEventListener('click',()=>{if(!prev)return;const p=prev;boxes.forEach((b,k)=>b.checked=p[k]);upd();hideU();cs.textContent='Ticks restored.';rs.focus()});
+boxes.forEach(b=>b.addEventListener('change',hideU));}
 
 }
 </script>
