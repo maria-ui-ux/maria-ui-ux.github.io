@@ -159,6 +159,8 @@ h2{font-size:1.75rem;line-height:1.1;text-wrap:balance}
 .opt.right,.opt.wrong{display:flex;align-items:center;justify-content:space-between;gap:10px}
 .opt .mk{flex:none;width:20px;height:20px}
 .opt.right .mk{color:var(--ok)}.opt.wrong .mk{color:var(--bad)}
+.scr .tag{display:inline-flex;align-items:center;gap:4px}.scr .tag .mk{flex:none;width:16px;height:16px}.scr .tag.right{color:var(--ok)}.scr .tag.wrong{color:var(--bad)}
+.qback{margin:10px 0 -4px;font-size:0.875rem;color:var(--muted)}
 .vd{display:inline-flex;align-items:center;gap:6px;font-size:0.8125rem;letter-spacing:.04em;text-transform:uppercase;margin-bottom:6px;padding:3px 10px;border-radius:999px;margin-right:8px}
 .vd.ok{background:var(--okbg);color:var(--ok)}.vd.no{background:var(--badbg);color:var(--bad)}
 .saved{margin-top:4px;font-size:0.75rem;color:var(--soft)}
@@ -332,7 +334,9 @@ const rounds=[
   w:'When an AI acts for you, "Done ✓" leaves you checking its work yourself. A good finish says exactly what it did and gives you a way to undo it.'}
 ];
 const quiz=document.getElementById('quiz');
-let i=0,score=0,marks=[],picks=[],view=null,undoQ=null;
+let i=0,score=0,marks=[],picks=[],view=null,undoQ=null,only=null,welcome=false;
+const nextOf=k=>only?only.find(x=>x>k):(k+1<Math.min(i,rounds.length)?k+1:undefined);
+const fwdLabel=k=>nextOf(k)!==undefined?(only?'Next missed pair':'Next pair'):i>=rounds.length?'Back to my score':'Back to pair '+(i+1);
 const QK='ux-quiz-progress-'+(location.pathname.split('/').pop().replace('.html','')||'quiz');
 const saveQ=d=>{try{localStorage.setItem(QK,JSON.stringify({i,score,marks,picks,done:!!d}))}catch(e){}};
 let resumed=null;try{resumed=JSON.parse(localStorage.getItem(QK)||'null')}catch(e){}
@@ -345,14 +349,14 @@ function focusQ(){say('');const q=quiz.querySelector('.qtext,.result .big');if(q
 const started=()=>marks.some(m=>m===true||m===false);
 function navHTML(k){
   const prev=k>0?`<button class="qlink" type="button" data-nav="prev">${MK.prev}Previous</button>`:'<span></span>';
-  const fwd=view!==null&&k===view?`<button class="qlink" type="button" data-nav="fwd">${k+1<Math.min(i,rounds.length)?'Next pair':i>=rounds.length?'Back to my score':'Back to pair '+(i+1)}${MK.fwd}</button>`:'';
+  const fwd=view!==null&&k===view?`<button class="qlink" type="button" data-nav="fwd">${fwdLabel(k)}${MK.fwd}</button>`:'';
   const end=fwd?fwd:undoQ&&!started()?`<span class="qnote">Started over.<button class="qlink" type="button" data-nav="undo">Undo</button></span>`:started()&&view===null&&i<rounds.length?`<button class="qlink" type="button" data-nav="restart">Start over</button>`:'';
   return k>0||end?`<div class="qnav">${prev}${end}</div>`:'';
 }
 function setNav(k){const old=quiz.querySelector('.qnav');if(old)old.remove();const h=navHTML(k);if(h)(quiz.querySelector('.qtop')||quiz.querySelector('.result .dots')).insertAdjacentHTML('afterend',h)}
-quiz.addEventListener('click',e=>{const b=e.target.closest('[data-nav]');if(!b)return;const a=b.dataset.nav;
+quiz.addEventListener('click',e=>{const b=e.target.closest('[data-nav]');if(!b)return;const a=b.dataset.nav;welcome=false;
   if(a==='prev'){const k=(view===null?Math.min(i,rounds.length):view)-1;view=k;render(k,true);focusQ();say('Pair '+(k+1)+', looking back. Your answer can\'t be changed.')}
-  else if(a==='fwd'){const k=view;if(k+1<Math.min(i,rounds.length)){view=k+1;render(view,true);focusQ();say('Pair '+(k+2)+', looking back. Your answer can\'t be changed.')}else{show();focusQ()}}
+  else if(a==='fwd'){const nx=nextOf(view);if(nx!==undefined){view=nx;render(view,true);focusQ();say('Pair '+(nx+1)+', looking back. Your answer can\'t be changed.')}else{show();focusQ()}}
   else if(a==='restart'){undoQ={i,score,marks:[...marks],picks:[...picks]};i=0;score=0;marks=[];picks=[];saveQ();show();focusQ();say('Started over. Undo is at the top of the quiz.')}
   else if(a==='undo'&&undoQ){const u=undoQ;undoQ=null;i=u.i;score=u.score;marks=u.marks;picks=u.picks;saveQ(i>=rounds.length);show();focusQ();say('Your earlier answers are back.')}
 });
@@ -361,11 +365,12 @@ function lock(k){
   quiz.querySelectorAll('.opt').forEach(b=>{b.disabled=true;const n=+b.dataset.k;if(n===r.c){b.classList.add('right');b.insertAdjacentHTML('beforeend',MK.ok)}else if(n===p){b.classList.add('wrong');b.insertAdjacentHTML('beforeend',MK.no)}});
   const why=document.getElementById('why');why.insertAdjacentHTML('afterbegin',`<span class="vd ${ok?'ok':'no'}">${ok?'Correct':'Not quite'}</span>`);why.classList.add('show');
   document.getElementById('next').classList.add('show');
+  if(/^Screen A/.test(r.o[0])&&r.c<2)quiz.querySelectorAll('.screens .scr').forEach((s,n)=>{const t=s.querySelector('.tag');if(!t)return;const ok=n===r.c;t.classList.add(ok?'right':'wrong');t.insertAdjacentHTML('beforeend',ok?MK.ok:MK.no)});
 }
 function render(k,ro){
   const r=rounds[k],last=k===rounds.length-1;
-  const label=ro?(k+1<Math.min(i,rounds.length)?'Next pair':i>=rounds.length?'Back to my score':'Back to pair '+(i+1)):(last?'See how I did':'Next pair');
-  quiz.innerHTML=`<div class="qtop">${dots()}<span class="count">Pair ${k+1} of ${rounds.length}${ro?' · looking back':''}</span></div>${navHTML(k)}
+  const label=ro?fwdLabel(k):(last?'See how I did':'Next pair');
+  quiz.innerHTML=`<div class="qtop">${dots()}<span class="count">Pair ${k+1} of ${rounds.length}${ro?' · looking back':''}</span></div>${navHTML(k)}${welcome&&!ro&&k===i?`<p class="qback">Welcome back. You're on pair ${i+1} of ${rounds.length}, and your answers are saved.</p>`:''}
   <p class="qtext">${r.q}</p>
   <div class="screens sq">${r.a}${r.b}</div>${r.anim?`<button class="replay" type="button" id="replay"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.3-5.6"/><path d="M4 4v4h4"/></svg>Replay</button>`:''}
   <div class="opts">${r.o.map((t,n)=>`<button class="opt" type="button" data-k="${n}">${t}</button>`).join('')}</div>
@@ -374,12 +379,13 @@ function render(k,ro){
   const rp=document.getElementById('replay');if(rp)rp.addEventListener('click',()=>quiz.querySelectorAll('.seq').forEach(e=>e.replaceWith(e.cloneNode(true))));
   if(marks[k]===true||marks[k]===false)lock(k);else quiz.querySelectorAll('.opt').forEach(b=>b.addEventListener('click',()=>pick(+b.dataset.k)));
   document.getElementById('next').addEventListener('click',()=>{
-    if(ro){if(k+1<Math.min(i,rounds.length)){view=k+1;render(view,true)}else show()}
+    if(ro){const nx=nextOf(k);if(nx!==undefined){view=nx;render(view,true)}else show()}
     else{i++;saveQ();show()}
     focusQ();toQuiz()});
 }
-function show(){view=null;if(i>=rounds.length)return finish();render(i,false)}
+function show(){view=null;only=null;if(i>=rounds.length)return finish();render(i,false)}
 function pick(k){
+  welcome=false;const wb=quiz.querySelector('.qback');if(wb)wb.remove();
   const r=rounds[i],ok=k===r.c;
   if(ok)score++;marks[i]=ok;picks[i]=k;undoQ=null;saveQ();
   lock(i);setNav(i);
@@ -395,11 +401,14 @@ function finish(){
   view=null;saveQ(true);
   const msg=score===rounds.length?'Sharp eye. You can tell when a task really ends, and when it only looks like it does.':score>=4?'Good instincts. The ones you missed are easy to overlook when you already know how the flow ends.':'These are easy to miss when you built the flow and know how it ends. The checklist below helps you see it as a first-time user.';
   quiz.innerHTML=`<div class="result">${dots()}${navHTML(rounds.length)}<p class="hand" style="margin-top:18px">You spotted</p><p class="big">${score} / ${rounds.length}</p><p>${msg}</p>
-  <div class="btns"><a class="next show" href="#audit">Check my product</a><button class="ghostbtn" id="again" type="button">Try again</button></div></div>`;
+  <div class="btns"><a class="next show" href="#audit">Check my product</a>${marks.some(m=>m===false)?`<button class="ghostbtn" id="rev" type="button">Review the ${marks.filter(m=>m===false).length===1?'one':marks.filter(m=>m===false).length} I missed</button>`:''}<button class="ghostbtn" id="again" type="button">Try again</button></div></div>`;
+  const rv=document.getElementById('rev');if(rv)rv.addEventListener('click',()=>{only=marks.map((m,k)=>m===false?k:-1).filter(k=>k>=0);view=only[0];render(view,true);focusQ();say('Pair '+(view+1)+', one you missed. Your answer can\'t be changed.');toQuiz()});
   document.getElementById('again').addEventListener('click',()=>{undoQ={i,score,marks:[...marks],picks:[...picks]};i=0;score=0;marks=[];picks=[];saveQ();show();focusQ();say('Started over. Undo is at the top of the quiz.')});
 }
 if(resumed&&Array.isArray(resumed.marks)){marks=resumed.marks;picks=Array.isArray(resumed.picks)?resumed.picks:[];score=resumed.score||0;i=resumed.done?rounds.length:Math.min(resumed.i+(marks[resumed.i]!==undefined&&marks[resumed.i]!==null?1:0),rounds.length)}
+welcome=!!(resumed&&!resumed.done&&started()&&i>0&&i<rounds.length);
 show();
+if(welcome)say('Welcome back. You\'re on pair '+(i+1)+' of '+rounds.length+', and your answers are saved.');
 
 
 const groups=[
