@@ -361,12 +361,12 @@ const scr=(tag,title,body,cls='',d='')=>`<div class="scr sq ${cls}"${d?` role="i
 const tbr=lbl=>`<div class="tbar">${[['share','Share'],['heart','Like'],['save','Save']].map(([k,l])=>`<span>${ic[k]}${lbl?l:''}</span>`).join('')}</div>`;
 const OTP='<div class="otp">'+'<i></i>'.repeat(6)+'</div>';
 const rounds=[
- {q:'Your bank sends a 6-digit code by SMS. Which screen saves you from memorising it?',
-  a:scr('Screen A','Verify',`<div class="sm">Enter the code we sent</div>${OTP}<div class="sug"><span>From SMS</span><b>481207</b></div><span class="mb">Verify</span>`,'','a screen asking for the 6-digit code, with a suggestion from SMS showing 481207 that you can tap to fill in.'),
-  b:scr('Screen B','Verify',`<div class="sm">Enter the code we sent</div>${OTP}<div class="sm">Check your SMS, then come back.</div><span class="mb">Verify</span>`,'','a screen asking for the 6-digit code that says check your SMS then come back. You have to leave, read the code and remember it.'),
+ {q:'Your friend WhatsApps their account number. Which transfer screen saves you from memorising it?',
+  a:scr('Screen A','Transfer',`<div class="sm" style="display:flex;justify-content:space-between;gap:6px"><span>Account no.</span><span style="color:var(--accent)">Pasted</span></div><div class="fld"><b>1640 2287 3391</b></div><div class="kv" style="border:1.5px solid var(--ok);border-radius:8px;padding:6px 8px"><span>Account holder</span><b>Nur Aina</b></div><span class="mb">Continue</span>`,'','a transfer screen where the account number 1640 2287 3391 was pasted in, and the account holder name Nur Aina is shown, highlighted, before you continue.'),
+  b:scr('Screen B','Transfer',`<div class="fld">Account number<b></b></div><div class="sm">Type the 12-digit account number.</div><span class="mb">Continue</span>`,'','a transfer screen with an empty account number field that asks you to type the 12-digit number. You have to switch apps and remember it.'),
   o:['Screen A','Screen B','Neither'],c:0,
   t:'Screen A.',
-  w:'Switching apps to read a code, then typing it back from memory, is a small memory test every time. Let the phone suggest the code, allow pasting, and never block password managers. For people with memory or attention difficulties, this can be the difference between signing in and giving up.'},
+  w:'Carrying a 12-digit number between apps is a memory test with real stakes: one wrong digit and the money goes to a stranger. Offer to paste what was just copied, show the account holder\'s name so people recognise it instead of re-checking digits, and save payees for next time. For people with memory or attention difficulties, this can be the difference between paying and giving up.'},
  {q:'You\'re on the payment step. Which screen reminds you what you\'re paying for?',
   a:scr('Screen A','Payment',`<div class="fld">Card<b>•••• 4417</b></div><span class="mb">Pay RM 89</span>`,'','a payment screen with your card and a Pay RM 89 button, but nothing about what you are buying.'),
   b:scr('Screen B','Payment',`<div class="kv"><span>Plan</span><b>Plus · 12 months</b></div><div class="fld">Card<b>•••• 4417</b></div><span class="mb">Pay RM 89</span>`,'','a payment screen that shows the Plus plan for 12 months, your card, and a Pay RM 89 button.'),
