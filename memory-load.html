@@ -297,7 +297,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
     <p class="sub">Open your app or site next to this page. Tick each item that's already true everywhere, not just on most screens.</p>
     <div id="meterSentinel" aria-hidden="true" style="height:1px;margin-bottom:-1px"></div>
     <div class="meter sq" id="meter">
-      <div class="top"><span>Your memory load score</span><span class="n" id="scoreN">0 / 16</span></div>
+      <div class="top"><span>Your memory load score</span><span class="n" id="scoreN">0 / 17</span></div>
       <div class="track"><div class="fill" id="fill"></div></div>
       <p class="verdict" id="verdict">Start ticking to see where you stand.</p>
       <p class="saved" id="saved" hidden>Saved on this device</p>
@@ -392,8 +392,8 @@ const rounds=[
   t:'Screen B.',
   w:'Hidden rules turn sign-up into a guessing game: people have to remember what failed and try again. Show the rules up front and tick them off as people type, so there\'s nothing to remember.'},
  {q:'You come back to an AI chat from last week. Which one picks up where you left off?',
-  a:scr('Screen A','Assistant',`<div class="say">Welcome back. Still planning Bali, 4–9 March, around RM 3,000?</div><div class="row2"><span class="mb ghost">Edit</span><span class="mb">Yes</span></div>`,'','an assistant that says welcome back, still planning Bali from 4 to 9 March for around RM 3,000, with Edit and Yes buttons.'),
-  b:scr('Screen B','Assistant',`<div class="say">Hi! How can I help you today?</div><div class="ln m"></div><div class="ln s"></div>`,'','an assistant that only says Hi, how can I help you today, as if you had never talked before.'),
+  a:scr('Screen A','Assistant',`<div class="say" style="padding:8px 9px;line-height:1.45"><span>Welcome back! Still planning Bali, <span style="white-space:nowrap">4–9 March?</span></span></div><div class="row2"><span class="mb ghost">Edit</span><span class="mb">Yes</span></div>`,'','an assistant that says welcome back, still planning Bali from 4 to 9 March, with Edit and Yes buttons.'),
+  b:scr('Screen B','Assistant',`<div class="say" style="padding:8px 9px;line-height:1.45">Hi! How can I help you today?</div><div class="ln m"></div><div class="ln s"></div>`,'','an assistant that only says Hi, how can I help you today, as if you had never talked before.'),
   o:['Screen A','Screen B','Neither'],c:0,
   t:'Screen A.',
   w:'Starting over means re-explaining your dates, budget and plans from memory. A good assistant shows what it remembers, so you can recognise it, and lets you change or clear it.'}
@@ -470,7 +470,8 @@ show();
 const groups=[
  {h:'Nothing to memorise',s:'People never carry details from one screen to the next.',items:[
   ['Codes fill themselves','One-time codes can be filled in from SMS or email, and pasting works.'],
-  ['Sign-in without a memory test','Password managers, paste and passkeys work. No puzzles or "type the letters you see".'],
+  ['Sign-in without a memory test','Password managers, paste and passkeys work, so nobody retypes a password from memory.'],
+  ['No CAPTCHAs','Wobbly letters test memory and eyesight. Stop bots quietly, like a hidden field only bots fill in.'],
   ['Don\'t ask twice','Details given earlier in the same task, like name or address, are filled in or offered again.'],
   ['Autofill works','Name, email, phone and address fields are set up so the browser can fill them in.'],
   ['Earlier choices stay in view','Later steps show what people picked before, like the plan, dates or size.'],
