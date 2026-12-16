@@ -338,19 +338,21 @@ const saveQ=d=>{try{localStorage.setItem(QK,JSON.stringify({i,score,marks,picks,
 let resumed=null;try{resumed=JSON.parse(localStorage.getItem(QK)||'null')}catch(e){}
 const motion=()=>matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth';
 const dots=()=>{const cur=view===null?i:view;return `<div class="dots" aria-hidden="true">${rounds.map((_,k)=>`<i class="${marks[k]===true?'ok':marks[k]===false?'no':k===cur?'on':''}"></i>`).join('')}</div>`};
-const MK={ok:`<svg class="mk" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>`,no:`<svg class="mk" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg>`,prev:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>`};
+const MK={ok:`<svg class="mk" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>`,no:`<svg class="mk" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg>`,prev:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>`,fwd:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>`};
 const toQuiz=()=>{const r=quiz.getBoundingClientRect(),pad=Math.min(Math.max(12,r.left),24);scrollTo({top:Math.max(0,scrollY+r.top-pad),behavior:motion()})};
 const say=t=>{document.getElementById('qStatus').textContent=t};
 function focusQ(){say('');const q=quiz.querySelector('.qtext,.result .big');if(q){q.setAttribute('tabindex','-1');q.focus({preventScroll:true})}}
 const started=()=>marks.some(m=>m===true||m===false);
 function navHTML(k){
   const prev=k>0?`<button class="qlink" type="button" data-nav="prev">${MK.prev}Previous</button>`:'<span></span>';
-  const end=undoQ&&!started()?`<span class="qnote">Started over.<button class="qlink" type="button" data-nav="undo">Undo</button></span>`:started()&&view===null&&i<rounds.length?`<button class="qlink" type="button" data-nav="restart">Start over</button>`:'';
+  const fwd=view!==null&&k===view?`<button class="qlink" type="button" data-nav="fwd">${k+1<Math.min(i,rounds.length)?'Next pair':i>=rounds.length?'Back to my score':'Back to pair '+(i+1)}${MK.fwd}</button>`:'';
+  const end=fwd?fwd:undoQ&&!started()?`<span class="qnote">Started over.<button class="qlink" type="button" data-nav="undo">Undo</button></span>`:started()&&view===null&&i<rounds.length?`<button class="qlink" type="button" data-nav="restart">Start over</button>`:'';
   return k>0||end?`<div class="qnav">${prev}${end}</div>`:'';
 }
 function setNav(k){const old=quiz.querySelector('.qnav');if(old)old.remove();const h=navHTML(k);if(h)(quiz.querySelector('.qtop')||quiz.querySelector('.result .dots')).insertAdjacentHTML('afterend',h)}
 quiz.addEventListener('click',e=>{const b=e.target.closest('[data-nav]');if(!b)return;const a=b.dataset.nav;
   if(a==='prev'){const k=(view===null?Math.min(i,rounds.length):view)-1;view=k;render(k,true);focusQ();say('Pair '+(k+1)+', looking back. Your answer can\'t be changed.')}
+  else if(a==='fwd'){const k=view;if(k+1<Math.min(i,rounds.length)){view=k+1;render(view,true);focusQ();say('Pair '+(k+2)+', looking back. Your answer can\'t be changed.')}else{show();focusQ()}}
   else if(a==='restart'){undoQ={i,score,marks:[...marks],picks:[...picks]};i=0;score=0;marks=[];picks=[];saveQ();show();focusQ();say('Started over. Undo is at the top of the quiz.')}
   else if(a==='undo'&&undoQ){const u=undoQ;undoQ=null;i=u.i;score=u.score;marks=u.marks;picks=u.picks;saveQ(i>=rounds.length);show();focusQ();say('Your earlier answers are back.')}
 });
