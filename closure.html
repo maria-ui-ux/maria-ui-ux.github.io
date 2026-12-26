@@ -221,6 +221,14 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .back:active,.opt:active:not(:disabled),.ghostbtn:active,.sig:active{background:var(--press);transform:scale(.98)}.next:active{filter:brightness(.92)}.theme:active .tb-bg{fill:var(--press)}.theme:active{transform:scale(.94)}
 *{-webkit-tap-highlight-color:transparent}
 .qtext:focus,.result .big:focus{outline:none}
+/* tap a screen to answer */
+.screens .scr[data-k]{cursor:pointer;transition:border-color .2s,box-shadow .2s,transform .1s;-webkit-tap-highlight-color:transparent}
+@media (hover:hover) and (pointer:fine){.screens .scr[data-k]:hover{border-color:var(--hovline);box-shadow:0 0 0 1.5px var(--hovline)}}
+.screens .scr[data-k]:active{transform:scale(.98);border-color:var(--accent)}
+.screens .scr[data-k]:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.screens .scr.right{border-color:var(--ok);box-shadow:0 0 0 1.5px var(--ok)}
+.screens .scr.wrong{border-color:var(--bad);box-shadow:0 0 0 1.5px var(--bad)}
+.taphint{font-size:0.8125rem;color:var(--muted);text-align:center;margin:12px 0 0}
 </style>
 </head>
 <body>
@@ -299,40 +307,41 @@ const rounds=[
  {q:'You tap Pay on your phone bill. Watch what happens next. Which screen lets you put your phone away?',anim:1,
   a:scr('Screen A','Bank app',`<div class="seq">${PAY1}${PAY2}<div class="s3"><div class="okl">${ic.check}Payment successful</div><div class="sm"><b>RM 58.00</b> · Phone bill<br>Ref PB-77310<br>Receipt sent to your email</div><span class="mb">Done</span></div></div>`,'','you tap Pay for a RM 58.00 phone bill, it shows Paying, then a screen that says Payment successful, RM 58.00 for the phone bill, reference PB-77310, receipt sent to your email, with a Done button.'),
   b:scr('Screen B','Bank app',`<div class="seq">${PAY1}${PAY2}<div class="s3"><div class="sm" style="font-size:0.8125rem;color:var(--ink)">Home</div><div class="ln m"></div><span class="chip">RM 1,204.50</span><span class="mb ghost">Pay bills</span></div></div>`,'','you tap Pay for a RM 58.00 phone bill, it shows Paying, then goes straight back to the home screen with your balance and a Pay bills button. Nothing says whether the payment went through.'),
-  o:['Screen A','Screen B','Both'],c:0,
+  o:['Screen A','Screen B'],c:0,
   t:'Screen A.',
   w:'Screen B drops you back on Home, so you\'re left wondering if it went through, and you might even pay twice. A clear end screen says what happened, how much, gives you a reference to keep, and lets you finish with "Done".'},
  {q:'You\'re halfway through an application. Which screen tells you how much is left?',
   a:scr('Screen A','Apply',`<div class="fld">Dates<b>14–15 Dec</b></div><span class="mb">Next</span>`,'','a form with Dates filled in and a Next button. Nothing shows how many steps are left.'),
   b:scr('Screen B','Apply',`<div class="pgb"><i><em style="width:66%"></em></i><span>Step 2 of 3</span></div><div class="fld">Dates<b>14–15 Dec</b></div><span class="mb">Next: Review</span>`,'','a form with a progress bar that says Step 2 of 3, Dates filled in, and a button that says Next: Review.'),
-  o:['Screen A','Screen B','Neither'],c:1,
+  o:['Screen A','Screen B'],c:1,
   t:'Screen B.',
   w:'Without "Step 2 of 3", any "Next" could be the last one or one of ten. Show how many steps there are and where people are, so they can decide whether they have time to finish now. It\'s not a fixed rule: for a one- or two-screen task, test first, because a counter nobody needs is just clutter.'},
  {q:'Both screens are the last step before paying. Which button makes that clear?',
   a:scr('Screen A','Review',`<div class="rw">Items<b>2</b></div><div class="rw">Arrives<b>Sat</b></div><div class="rw">Total<b>RM 45.90</b></div><span class="mb">Next</span>`,'','an order summary with 2 items, arriving Saturday, total RM 45.90, and a button that says Next.'),
   b:scr('Screen B','Review',`<div class="rw">Items<b>2</b></div><div class="rw">Arrives<b>Sat</b></div><div class="rw">Total<b>RM 45.90</b></div><span class="mb">Pay RM 45.90</span>`,'','the same order summary with a button that says Pay RM 45.90.'),
-  o:['Screen A','Screen B','They\'re the same'],c:1,
+  o:['Screen A','Screen B'],c:1,
   t:'Screen B.',
   w:'"Next" suggests there\'s more to come, so people tap it without knowing they\'ve just paid. On the last step, name the action and what it commits to, like "Pay RM 45.90" or "Submit application".'},
  {q:'You\'ve just applied for leave. Which screen tells you what happens next?',
   a:scr('Screen A','Leave',`<div class="okl">${ic.check}Submitted</div><div class="sm">Your manager usually replies within <b>2 days</b>. We\'ll notify you.</div><span class="mb">Done</span>`,'','a screen that says Submitted, your manager usually replies within 2 days and you will be notified, with a Done button.'),
   b:scr('Screen B','Leave',`<div class="sm" style="font-size:0.8125rem;color:var(--ink)">Submitted.</div><div class="ln m"></div><span class="mb ghost">Back</span>`,'','a screen that only says Submitted, with a Back button.'),
-  o:['Screen A','Screen B','Neither'],c:0,
+  o:['Screen A','Screen B'],c:0,
   t:'Screen A.',
   w:'"Submitted." ends the screen but not the worry: to whom, and when will I hear back? Say what happens next and roughly when, so people can stop checking.'},
  {q:'You sent 12 photos and 2 didn\'t go through. Which screen tells you the truth?',
   a:scr('Screen A','Upload',`<div class="okl">${ic.check}Upload complete</div><div class="ln m"></div><div class="ln s"></div><span class="mb">Done</span>`,'','a screen that says Upload complete, with a Done button.'),
   b:scr('Screen B','Upload',`<div class="okl">${ic.check}10 of 12 uploaded</div><div class="wrn">${ic.x}2 failed</div><span class="mb">Retry 2 photos</span>`,'','a screen that says 10 of 12 uploaded and 2 failed, with a button to retry the 2 photos.'),
-  o:['Screen A','Screen B','Both'],c:1,
+  o:['Screen A','Screen B'],c:1,
   t:'Screen B.',
   w:'A cheerful "Complete" when two failed means people find out later, when it\'s too late. Closure has to be honest: say what finished, what didn\'t, and how to fix it.'},
  {q:'An AI assistant says it\'s finished. Which reply tells you what it actually did?',
   a:scr('Screen A','Assistant',`<div class="say">Done. Table for 4 booked, 8 pm Friday. Confirmation is in your email.</div><div class="row2"><span class="mb ghost">Undo</span><span class="mb">OK</span></div>`,'','an assistant reply that says Done, table for 4 booked for 8 pm Friday, confirmation in your email, with Undo and OK buttons.'),
   b:scr('Screen B','Assistant',`<div class="say">Done ✓</div><div class="ln m"></div><div class="ln s"></div>`,'','an assistant reply that only says Done with a tick.'),
-  o:['Screen A','Screen B','Neither'],c:0,
+  o:['Screen A','Screen B'],c:0,
   t:'Screen A.',
   w:'When an AI acts for you, "Done ✓" leaves you checking its work yourself. A good finish says exactly what it did and gives you a way to undo it.'}
 ];
+const TAPR=r=>r.o.length===2&&r.o[0]==='Screen A'&&r.o[1]==='Screen B';
 const quiz=document.getElementById('quiz');
 let i=0,score=0,marks=[],picks=[],view=null,undoQ=null,only=null,welcome=false;
 const nextOf=k=>only?only.find(x=>x>k):(k+1<Math.min(i,rounds.length)?k+1:undefined);
@@ -363,6 +372,8 @@ quiz.addEventListener('click',e=>{const b=e.target.closest('[data-nav]');if(!b)r
 function lock(k){
   const r=rounds[k],p=picks[k],ok=marks[k]===true;
   quiz.querySelectorAll('.opt').forEach(b=>{b.disabled=true;const n=+b.dataset.k;if(n===r.c){b.classList.add('right');b.insertAdjacentHTML('beforeend',MK.ok)}else if(n===p){b.classList.add('wrong');b.insertAdjacentHTML('beforeend',MK.no)}});
+  const th=document.getElementById('taphint');if(th)th.remove();
+  if(TAPR(r))quiz.querySelectorAll('.screens .scr').forEach((sc,n)=>{if(sc.dataset.k!==undefined){delete sc.dataset.k;sc.setAttribute('role','img');sc.removeAttribute('tabindex');sc.setAttribute('aria-label',sc.getAttribute('aria-label').replace(/^Pick (Screen [AB])\. /,'$1: '))}if(n===r.c)sc.classList.add('right');else if(n===p)sc.classList.add('wrong')});
   const why=document.getElementById('why');why.insertAdjacentHTML('afterbegin',`<span class="vd ${ok?'ok':'no'}">${ok?'Correct':'Not quite'}</span>`);why.classList.add('show');
   document.getElementById('next').classList.add('show');
   if(/^Screen A/.test(r.o[0])&&r.c<2)quiz.querySelectorAll('.screens .scr').forEach((s,n)=>{const t=s.querySelector('.tag');if(!t)return;const ok=n===r.c;t.classList.add(ok?'right':'wrong');t.insertAdjacentHTML('beforeend',ok?MK.ok:MK.no)});
@@ -373,11 +384,11 @@ function render(k,ro){
   quiz.innerHTML=`<div class="qtop">${dots()}<span class="count">Pair ${k+1} of ${rounds.length}${ro?' · looking back':''}</span></div>${navHTML(k)}${welcome&&!ro&&k===i?`<p class="qback">Welcome back. You're on pair ${i+1} of ${rounds.length}, and your answers are saved.</p>`:''}
   <p class="qtext">${r.q}</p>
   <div class="screens sq">${r.a}${r.b}</div>${r.anim?`<button class="replay" type="button" id="replay"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.3-5.6"/><path d="M4 4v4h4"/></svg>Replay</button>`:''}
-  <div class="opts">${r.o.map((t,n)=>`<button class="opt" type="button" data-k="${n}">${t}</button>`).join('')}</div>
+  ${TAPR(r)?(marks[k]===true||marks[k]===false?'':'<p class="taphint" id="taphint">Tap the screen you’d pick.</p>'):`<div class="opts">${r.o.map((t,n)=>`<button class="opt" type="button" data-k="${n}">${t}</button>`).join('')}</div>`}
   <div class="why" id="why"><strong>${r.t}</strong>${r.w}</div>
   <button class="next" id="next" type="button">${label}</button>`;
   const rp=document.getElementById('replay');if(rp)rp.addEventListener('click',()=>quiz.querySelectorAll('.seq').forEach(e=>e.replaceWith(e.cloneNode(true))));
-  if(marks[k]===true||marks[k]===false)lock(k);else quiz.querySelectorAll('.opt').forEach(b=>b.addEventListener('click',()=>pick(+b.dataset.k)));
+  if(marks[k]===true||marks[k]===false)lock(k);else if(TAPR(r))quiz.querySelectorAll('.screens .scr').forEach((sc,n)=>{const t=sc.querySelector('.tag').textContent;sc.dataset.k=n;sc.setAttribute('role','button');sc.tabIndex=0;sc.setAttribute('aria-label','Pick '+t+'. '+(sc.getAttribute('aria-label')||'').replace(/^Screen [AB]: /,''));sc.addEventListener('click',()=>pick(n));sc.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();pick(n)}})});else quiz.querySelectorAll('.opt').forEach(b=>b.addEventListener('click',()=>pick(+b.dataset.k)));
   document.getElementById('next').addEventListener('click',()=>{
     if(ro){const nx=nextOf(k);if(nx!==undefined){view=nx;render(view,true)}else show()}
     else{i++;saveQ();show()}
@@ -385,6 +396,7 @@ function render(k,ro){
 }
 function show(){view=null;only=null;if(i>=rounds.length)return finish();render(i,false)}
 function pick(k){
+  if(marks[i]===true||marks[i]===false)return;
   welcome=false;const wb=quiz.querySelector('.qback');if(wb)wb.remove();
   const r=rounds[i],ok=k===r.c;
   if(ok)score++;marks[i]=ok;picks[i]=k;undoQ=null;saveQ();
@@ -392,7 +404,7 @@ function pick(k){
   say(ok?'Correct. '+r.t:'Not quite. The answer is '+r.t);
   quiz.querySelector('.dots').outerHTML=dots();
   const nx=document.getElementById('next');nx.focus({preventScroll:true});
-  requestAnimationFrame(()=>{const w=document.getElementById('why').getBoundingClientRect(),n=nx.getBoundingClientRect(),pk=(quiz.querySelector('.opt.wrong')||quiz.querySelector('.opt.right')).getBoundingClientRect();
+  requestAnimationFrame(()=>{const w=document.getElementById('why').getBoundingClientRect(),n=nx.getBoundingClientRect(),pk=(quiz.querySelector('.opt.wrong,.scr.wrong')||quiz.querySelector('.opt.right,.scr.right')).getBoundingClientRect();
     const need=n.bottom+16-innerHeight;if(need<=0)return;
     const room=pk.top-16;const d=Math.min(need,Math.max(room,w.top-16));
     if(d>0)scrollBy({top:d,behavior:motion()})});

@@ -277,6 +277,14 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .back:active,.opt:active:not(:disabled),.ghostbtn:active,.sig:active{background:var(--press);transform:scale(.98)}.next:active{filter:brightness(.92)}.theme:active .tb-bg{fill:var(--press)}.theme:active{transform:scale(.94)}
 *{-webkit-tap-highlight-color:transparent}
 .qtext:focus,.result .big:focus{outline:none}
+/* tap a screen to answer */
+.screens .scr[data-k]{cursor:pointer;transition:border-color .2s,box-shadow .2s,transform .1s;-webkit-tap-highlight-color:transparent}
+@media (hover:hover) and (pointer:fine){.screens .scr[data-k]:hover{border-color:var(--hovline);box-shadow:0 0 0 1.5px var(--hovline)}}
+.screens .scr[data-k]:active{transform:scale(.98);border-color:var(--accent)}
+.screens .scr[data-k]:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.screens .scr.right{border-color:var(--ok);box-shadow:0 0 0 1.5px var(--ok)}
+.screens .scr.wrong{border-color:var(--bad);box-shadow:0 0 0 1.5px var(--bad)}
+.taphint{font-size:0.8125rem;color:var(--muted);text-align:center;margin:12px 0 0}
 </style>
 </head>
 <body>
@@ -368,40 +376,41 @@ const rounds=[
  {q:'You want a weekend at a hotel, 12 to 14 Feb. You tapped the wrong month by mistake. Which screen helps you notice?',
   a:scr('Screen A','Hotel',`<div class="sm">Check-out</div>${CAL('March',{sel:[14],to:14})}<div class="sm2">12 Feb – 14 Mar</div><span style="align-self:flex-start;background:var(--tint);color:var(--accent);border-radius:8px;padding:3px 8px;font-size:0.6875rem">30 nights</span><span class="mb">Book</span>`,'','the second step of a date picker, choosing check-out. 14 March is picked, and the stay is written out as 12 February to 14 March, 30 nights, then a Book button.'),
   b:scr('Screen B','Hotel',`<div class="sm">Check-out</div>${CAL('March',{sel:[14],to:14})}<span class="mb">Book</span>`,'','the second step of a date picker, choosing check-out. 14 March is picked, with no dates or number of nights written out, and a Book button.'),
-  o:['Screen A','Screen B','Neither'],c:0,
+  o:['Screen A','Screen B'],c:0,
   t:'Screen A.',
   w:'One tap in the wrong month turns a weekend into 30 nights. Writing the dates out and showing the number of nights makes the slip easy to spot before you book.'},
  {q:'Both ask for your phone number. Which one helps you get it right first time?',
   a:scr('Screen A','Sign up',`<div class="fld">Phone<b class="bad">0123456789</b><div class="err">Invalid phone number</div></div><span class="mb">Continue</span>`,'','a phone number field with an error that says Invalid phone number, without saying what format is expected.'),
   b:scr('Screen B','Sign up',`<div class="fld">Phone<b class="nw" style="font-size:0.75rem;padding:0 8px">012-345 6789</b></div><div class="sm">e.g. <span style="white-space:nowrap">012-345 6789</span></div><span class="mb">Continue</span>`,'','a phone number field showing 012-345 6789, with an example of the format underneath.'),
-  o:['Screen A','Screen B','Neither'],c:1,
+  o:['Screen A','Screen B'],c:1,
   t:'Screen B.',
   w:'"Invalid" after the fact makes people guess what went wrong. Show the format up front with an example. Then accept the number with or without spaces and dashes, and add them in for people who leave them out.'},
  {q:'You\'re sending RM 500 to a friend. Which screen lets you catch a mistake first?',
   a:scr('Screen A','Transfer',`<div class="kv"><span>To</span><b>Nurul Aisyah</b></div><div class="kv"><span>Account</span><b>1123 4482 1056</b></div><div class="kv"><span>Amount</span><b>RM 500.00</b></div><span class="mb">Send RM 500</span>`,'','a review screen before sending: to Nurul Aisyah, account 1123 4482 1056, amount RM 500.00, with a Send RM 500 button.'),
   b:scr('Screen B','Transfer',`<div class="fld">Account no.<b class="nw" style="font-size:0.75rem;padding:0 6px">1123 4482 1056</b></div><div class="fld">Amount<b>RM 500</b></div><span class="mb">Send</span>`,'','a transfer form with an account number, an amount and a Send button that sends straight away, without showing who will receive it.'),
-  o:['Screen A','Screen B','Both'],c:0,
+  o:['Screen A','Screen B'],c:0,
   t:'Screen A.',
   w:'One wrong digit in an account number can send money to a stranger. Showing the recipient\'s name and a summary before sending catches the typo while it can still be fixed, and a button that says "Send RM 500" tells you exactly what will happen.'},
  {q:'Which screen makes it harder to delete by accident?',
   a:scr('Screen A','Edit photo',`<div class="thumb"></div><div class="row2"><span class="mb">Delete</span><span class="mb">Save</span></div>`,'','a photo editor with Delete and Save buttons side by side, the same size and colour.'),
   b:scr('Screen B','Edit photo',`<div style="display:flex;justify-content:flex-end;margin-bottom:-4px"><span aria-label="Delete photo" style="width:28px;height:28px;border-radius:9px;border:1px solid var(--line);color:var(--bad);display:flex;align-items:center;justify-content:center"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14M10 11v5M14 11v5"/></svg></span></div><div class="thumb"></div><span class="mb">Save</span>`,'','a photo editor with a big Save button at the bottom, and a small red bin icon for delete above the photo on the right, away from both the photo and Save.'),
-  o:['Screen A','Screen B','They\'re the same'],c:1,
+  o:['Screen A','Screen B'],c:1,
   t:'Screen B.',
   w:'When Delete looks just like Save and sits right next to it, a quick thumb hits the wrong one. Make the main action stand out, give risky ones a different look and some space, and keep buttons big enough to tap accurately.'},
  {q:'You need to upload your ID card. Which screen prevents the wrong file?',
   a:scr('Screen A','Upload',`<div class="sm">Upload your ID card</div><span class="mb ghost">Choose file</span><div class="err">File not supported</div>`,'','an upload screen with a Choose file button and an error saying File not supported, without saying which files are allowed.'),
   b:scr('Screen B','Upload',`<div class="sm">Upload your ID card<br>PDF or photo, under 5 MB</div><div class="item ok">${ic.file}<span style="flex:1">id.jpg · 1.2 MB</span></div><span class="mb">Upload</span>`,'','an upload screen that says PDF or photo under 5 MB and shows the chosen file, id.jpg, 1.2 MB, before you upload it.'),
-  o:['Screen A','Screen B','Neither'],c:1,
+  o:['Screen A','Screen B'],c:1,
   t:'Screen B.',
   w:'Saying which files are allowed before people choose, and showing the file they picked, stops the wrong upload before it happens. "File not supported" afterwards just sends them back to guess.'},
  {q:'You ask an AI assistant to tell the team the demo has moved. Which one checks before acting?',
   a:scr('Screen A','Assistant',`<div class="say">Ready to send to Design team (12 people): "Friday demo moved to 3 pm."</div><div class="row2"><span class="mb ghost">Edit</span><span class="mb">Send</span></div>`,'','an assistant showing an email ready to send to the Design team, 12 people, saying Friday demo moved to 3 pm, and waiting for you to choose Edit or Send.'),
   b:scr('Screen B','Assistant',`<div class="say">Sent to all your contacts ✓</div><div class="ln m"></div>`,'','an assistant that says it sent the message to all your contacts, without asking first.'),
-  o:['Screen A','Screen B','Both'],c:0,
+  o:['Screen A','Screen B'],c:0,
   t:'Screen A.',
   w:'An AI that guesses "the team" wrong can email hundreds of people in a second. Before anything costly or hard to undo, it should show exactly what it\'s about to do and wait for your yes.'}
 ];
+const TAPR=r=>r.o.length===2&&r.o[0]==='Screen A'&&r.o[1]==='Screen B';
 const quiz=document.getElementById('quiz');
 let i=0,score=0,marks=[],picks=[],view=null,undoQ=null,only=null,welcome=false;
 const nextOf=k=>only?only.find(x=>x>k):(k+1<Math.min(i,rounds.length)?k+1:undefined);
@@ -432,6 +441,8 @@ quiz.addEventListener('click',e=>{const b=e.target.closest('[data-nav]');if(!b)r
 function lock(k){
   const r=rounds[k],p=picks[k],ok=marks[k]===true;
   quiz.querySelectorAll('.opt').forEach(b=>{b.disabled=true;const n=+b.dataset.k;if(n===r.c){b.classList.add('right');b.insertAdjacentHTML('beforeend',MK.ok)}else if(n===p){b.classList.add('wrong');b.insertAdjacentHTML('beforeend',MK.no)}});
+  const th=document.getElementById('taphint');if(th)th.remove();
+  if(TAPR(r))quiz.querySelectorAll('.screens .scr').forEach((sc,n)=>{if(sc.dataset.k!==undefined){delete sc.dataset.k;sc.setAttribute('role','img');sc.removeAttribute('tabindex');sc.setAttribute('aria-label',sc.getAttribute('aria-label').replace(/^Pick (Screen [AB])\. /,'$1: '))}if(n===r.c)sc.classList.add('right');else if(n===p)sc.classList.add('wrong')});
   const why=document.getElementById('why');why.insertAdjacentHTML('afterbegin',`<span class="vd ${ok?'ok':'no'}">${ok?'Correct':'Not quite'}</span>`);why.classList.add('show');
   document.getElementById('next').classList.add('show');
   if(/^Screen A/.test(r.o[0])&&r.c<2)quiz.querySelectorAll('.screens .scr').forEach((s,n)=>{const t=s.querySelector('.tag');if(!t)return;const ok=n===r.c;t.classList.add(ok?'right':'wrong');t.insertAdjacentHTML('beforeend',ok?MK.ok:MK.no)});
@@ -442,11 +453,11 @@ function render(k,ro){
   quiz.innerHTML=`<div class="qtop">${dots()}<span class="count">Pair ${k+1} of ${rounds.length}${ro?' · looking back':''}</span></div>${navHTML(k)}${welcome&&!ro&&k===i?`<p class="qback">Welcome back. You're on pair ${i+1} of ${rounds.length}, and your answers are saved.</p>`:''}
   <p class="qtext">${r.q}</p>
   <div class="screens sq">${r.a}${r.b}</div>${r.anim?`<button class="replay" type="button" id="replay"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.3-5.6"/><path d="M4 4v4h4"/></svg>Replay</button>`:''}
-  <div class="opts">${r.o.map((t,n)=>`<button class="opt" type="button" data-k="${n}">${t}</button>`).join('')}</div>
+  ${TAPR(r)?(marks[k]===true||marks[k]===false?'':'<p class="taphint" id="taphint">Tap the screen you’d pick.</p>'):`<div class="opts">${r.o.map((t,n)=>`<button class="opt" type="button" data-k="${n}">${t}</button>`).join('')}</div>`}
   <div class="why" id="why"><strong>${r.t}</strong>${r.w}</div>
   <button class="next" id="next" type="button">${label}</button>`;
   const rp=document.getElementById('replay');if(rp)rp.addEventListener('click',()=>quiz.querySelectorAll('.seq').forEach(e=>e.replaceWith(e.cloneNode(true))));
-  if(marks[k]===true||marks[k]===false)lock(k);else quiz.querySelectorAll('.opt').forEach(b=>b.addEventListener('click',()=>pick(+b.dataset.k)));
+  if(marks[k]===true||marks[k]===false)lock(k);else if(TAPR(r))quiz.querySelectorAll('.screens .scr').forEach((sc,n)=>{const t=sc.querySelector('.tag').textContent;sc.dataset.k=n;sc.setAttribute('role','button');sc.tabIndex=0;sc.setAttribute('aria-label','Pick '+t+'. '+(sc.getAttribute('aria-label')||'').replace(/^Screen [AB]: /,''));sc.addEventListener('click',()=>pick(n));sc.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();pick(n)}})});else quiz.querySelectorAll('.opt').forEach(b=>b.addEventListener('click',()=>pick(+b.dataset.k)));
   document.getElementById('next').addEventListener('click',()=>{
     if(ro){const nx=nextOf(k);if(nx!==undefined){view=nx;render(view,true)}else show()}
     else{i++;saveQ();show()}
@@ -454,6 +465,7 @@ function render(k,ro){
 }
 function show(){view=null;only=null;if(i>=rounds.length)return finish();render(i,false)}
 function pick(k){
+  if(marks[i]===true||marks[i]===false)return;
   welcome=false;const wb=quiz.querySelector('.qback');if(wb)wb.remove();
   const r=rounds[i],ok=k===r.c;
   if(ok)score++;marks[i]=ok;picks[i]=k;undoQ=null;saveQ();
@@ -461,7 +473,7 @@ function pick(k){
   say(ok?'Correct. '+r.t:'Not quite. The answer is '+r.t);
   quiz.querySelector('.dots').outerHTML=dots();
   const nx=document.getElementById('next');nx.focus({preventScroll:true});
-  requestAnimationFrame(()=>{const w=document.getElementById('why').getBoundingClientRect(),n=nx.getBoundingClientRect(),pk=(quiz.querySelector('.opt.wrong')||quiz.querySelector('.opt.right')).getBoundingClientRect();
+  requestAnimationFrame(()=>{const w=document.getElementById('why').getBoundingClientRect(),n=nx.getBoundingClientRect(),pk=(quiz.querySelector('.opt.wrong,.scr.wrong')||quiz.querySelector('.opt.right,.scr.right')).getBoundingClientRect();
     const need=n.bottom+16-innerHeight;if(need<=0)return;
     const room=pk.top-16;const d=Math.min(need,Math.max(room,w.top-16));
     if(d>0)scrollBy({top:d,behavior:motion()})});

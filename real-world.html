@@ -277,6 +277,14 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .back:active,.opt:active:not(:disabled),.ghostbtn:active,.sig:active{background:var(--press);transform:scale(.98)}.next:active{filter:brightness(.92)}.theme:active .tb-bg{fill:var(--press)}.theme:active{transform:scale(.94)}
 *{-webkit-tap-highlight-color:transparent}
 .qtext:focus,.result .big:focus{outline:none}
+/* tap a screen to answer */
+.screens .scr[data-k]{cursor:pointer;transition:border-color .2s,box-shadow .2s,transform .1s;-webkit-tap-highlight-color:transparent}
+@media (hover:hover) and (pointer:fine){.screens .scr[data-k]:hover{border-color:var(--hovline);box-shadow:0 0 0 1.5px var(--hovline)}}
+.screens .scr[data-k]:active{transform:scale(.98);border-color:var(--accent)}
+.screens .scr[data-k]:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.screens .scr.right{border-color:var(--ok);box-shadow:0 0 0 1.5px var(--ok)}
+.screens .scr.wrong{border-color:var(--bad);box-shadow:0 0 0 1.5px var(--bad)}
+.taphint{font-size:0.8125rem;color:var(--muted);text-align:center;margin:12px 0 0}
 </style>
 </head>
 <body>
@@ -365,40 +373,41 @@ const rounds=[
  {q:'Your parcel is late. Which update tells you what\'s going on?',
   a:scr('Screen A','Tracking',`<div class="sm">Parcel MY7731</div><div class="wrn">${ic.box}Exception at facility</div><div class="sm">Code EX-04</div><span class="mb ghost">Details</span>`,'','a parcel tracking screen that says Exception at facility, code EX-04.'),
   b:scr('Screen B','Tracking',`<div class="sm">Parcel MY7731</div><div class="sm" style="font-size:0.8125rem;line-height:1.3;color:var(--ink)">Delayed at the Shah Alam hub</div><div class="sm">New delivery: <b>Thu, 24 Dec</b></div><span class="mb ghost">Change delivery</span>`,'','a parcel tracking screen that says Delayed at the Shah Alam hub, new delivery Thursday 24 December, with a Change delivery button.'),
-  o:['Screen A','Screen B','Neither'],c:1,
+  o:['Screen A','Screen B'],c:1,
   t:'Screen B.',
   w:'"Exception at facility" is warehouse talk. People want to know what happened, where, and when it will arrive. Use the words your customers use, not the ones in your system.'},
  {q:'Both screens show your birthday. Which one can\'t be misread?',
   a:scr('Screen A','Profile',`<div class="sm">Date of birth</div><div class="dob"><span>Day<b>01</b></span><span>Month<b>Feb</b></span><span>Year<b>1990</b></span></div><span class="mb">Save</span>`,'','a date of birth form with separate labelled boxes: day 01, month Feb written in words, year 1990.'),
   b:scr('Screen B','Profile',`<div class="fld">Date of birth<b>01/02/1990</b></div><span class="mb">Save</span>`,'','a single date of birth field showing 01/02/1990, which could mean 1 February or 2 January.'),
-  o:['Screen A','Screen B','Both'],c:0,
+  o:['Screen A','Screen B'],c:0,
   t:'Screen A.',
   w:'Is 01/02 the 1st of February or the 2nd of January? It depends on where you grew up. Label each part and write the month in words, so nobody has to guess. For birthdays, skip the calendar: scrolling back 30 years is slow. Calendars are for dates you\'re planning.'},
  {q:'You want to send money to a friend. Which screen says it in your words?',
   a:scr('Screen A','Bank',`<div class="big3"><span>${ic.send}Send money</span><span>${ic.card}Pay a bill</span></div>`,'','a bank screen with two clear choices: Send money and Pay a bill.'),
   b:scr('Screen B','Bank',`<div class="big3"><span>${ic.send}Initiate IBG transfer</span><span>${ic.card}JomPAY biller payment</span></div>`,'','a bank screen with two choices written in bank terms: Initiate IBG transfer and JomPAY biller payment.'),
-  o:['Screen A','Screen B','They\'re the same'],c:0,
+  o:['Screen A','Screen B'],c:0,
   t:'Screen A.',
   w:'"Initiate IBG (Interbank GIRO) transfer" makes sense to the bank, not to someone paying a friend back for lunch. Name actions after what people want to do, and spell out short forms if you really need them.'},
  {q:'Which settings screen makes sense at a glance?',
   a:scr('Screen A','Settings',`<div class="sw">Enable push notification payload<i></i></div><div class="sw">Background sync (3600 s)<i></i></div>`,'','a settings screen with two switches labelled Enable push notification payload and Background sync 3600 s.'),
   b:scr('Screen B','Settings',`<div class="sw">Remind me before a bill is due<i></i></div><div class="sw">Refresh every hour<i></i></div>`,'','a settings screen with two switches labelled Remind me before a bill is due and Refresh every hour.'),
-  o:['Screen A','Screen B','Neither'],c:1,
+  o:['Screen A','Screen B'],c:1,
   t:'Screen B.',
   w:'Settings written in developer terms make people guess what each switch does, so they leave them alone, or switch off something they needed. Say what changes for the person, in everyday words.'},
  {q:'Which link tells you where it goes?',
   a:scr('Screen A','Billing',`<div class="sm" style="font-size:0.8125rem;color:var(--ink)">Your March bill is ready.</div><span class="lnk">View March bill</span>`,'','a message that says your March bill is ready, with a link that says View March bill.'),
   b:scr('Screen B','Billing',`<div class="sm" style="font-size:0.8125rem;color:var(--ink)">Your March bill is ready.</div><span class="lnk">Click here</span>`,'','a message that says your March bill is ready, with a link that says Click here.'),
-  o:['Screen A','Screen B','Both'],c:0,
+  o:['Screen A','Screen B'],c:0,
   t:'Screen A.',
   w:'"Click here" only makes sense if you read everything around it. Screen reader users often jump from link to link and hear just "Click here, click here". Say where the link goes.'},
  {q:'You ask an AI why your loan was declined. Which answer can you act on?',
   a:scr('Screen A','Assistant',`<div class="say">Declined: DSR exceeds threshold (72% &gt; 60%).</div><div class="ln m"></div>`,'','an assistant answer that says Declined, DSR exceeds threshold, 72 percent is more than 60 percent.'),
   b:scr('Screen B','Assistant',`<div class="say">Your repayments would take 72% of your monthly income. The bank\'s limit is 60%. A smaller amount could be approved.</div>`,'','an assistant answer that says your repayments would take 72 percent of your monthly income, the bank limit is 60 percent, and a smaller amount could be approved.'),
-  o:['Screen A','Screen B','Neither'],c:1,
+  o:['Screen A','Screen B'],c:1,
   t:'Screen B.',
   w:'"DSR (debt service ratio) exceeds threshold" is correct, and useless to most people. When AI explains a decision, it should use everyday words and say what you can do next.'}
 ];
+const TAPR=r=>r.o.length===2&&r.o[0]==='Screen A'&&r.o[1]==='Screen B';
 const quiz=document.getElementById('quiz');
 let i=0,score=0,marks=[],picks=[],view=null,undoQ=null,only=null,welcome=false;
 const nextOf=k=>only?only.find(x=>x>k):(k+1<Math.min(i,rounds.length)?k+1:undefined);
@@ -429,6 +438,8 @@ quiz.addEventListener('click',e=>{const b=e.target.closest('[data-nav]');if(!b)r
 function lock(k){
   const r=rounds[k],p=picks[k],ok=marks[k]===true;
   quiz.querySelectorAll('.opt').forEach(b=>{b.disabled=true;const n=+b.dataset.k;if(n===r.c){b.classList.add('right');b.insertAdjacentHTML('beforeend',MK.ok)}else if(n===p){b.classList.add('wrong');b.insertAdjacentHTML('beforeend',MK.no)}});
+  const th=document.getElementById('taphint');if(th)th.remove();
+  if(TAPR(r))quiz.querySelectorAll('.screens .scr').forEach((sc,n)=>{if(sc.dataset.k!==undefined){delete sc.dataset.k;sc.setAttribute('role','img');sc.removeAttribute('tabindex');sc.setAttribute('aria-label',sc.getAttribute('aria-label').replace(/^Pick (Screen [AB])\. /,'$1: '))}if(n===r.c)sc.classList.add('right');else if(n===p)sc.classList.add('wrong')});
   const why=document.getElementById('why');why.insertAdjacentHTML('afterbegin',`<span class="vd ${ok?'ok':'no'}">${ok?'Correct':'Not quite'}</span>`);why.classList.add('show');
   document.getElementById('next').classList.add('show');
   if(/^Screen A/.test(r.o[0])&&r.c<2)quiz.querySelectorAll('.screens .scr').forEach((s,n)=>{const t=s.querySelector('.tag');if(!t)return;const ok=n===r.c;t.classList.add(ok?'right':'wrong');t.insertAdjacentHTML('beforeend',ok?MK.ok:MK.no)});
@@ -439,11 +450,11 @@ function render(k,ro){
   quiz.innerHTML=`<div class="qtop">${dots()}<span class="count">Pair ${k+1} of ${rounds.length}${ro?' · looking back':''}</span></div>${navHTML(k)}${welcome&&!ro&&k===i?`<p class="qback">Welcome back. You're on pair ${i+1} of ${rounds.length}, and your answers are saved.</p>`:''}
   <p class="qtext">${r.q}</p>
   <div class="screens sq">${r.a}${r.b}</div>${r.anim?`<button class="replay" type="button" id="replay"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.3-5.6"/><path d="M4 4v4h4"/></svg>Replay</button>`:''}
-  <div class="opts">${r.o.map((t,n)=>`<button class="opt" type="button" data-k="${n}">${t}</button>`).join('')}</div>
+  ${TAPR(r)?(marks[k]===true||marks[k]===false?'':'<p class="taphint" id="taphint">Tap the screen you’d pick.</p>'):`<div class="opts">${r.o.map((t,n)=>`<button class="opt" type="button" data-k="${n}">${t}</button>`).join('')}</div>`}
   <div class="why" id="why"><strong>${r.t}</strong>${r.w}</div>
   <button class="next" id="next" type="button">${label}</button>`;
   const rp=document.getElementById('replay');if(rp)rp.addEventListener('click',()=>quiz.querySelectorAll('.seq').forEach(e=>e.replaceWith(e.cloneNode(true))));
-  if(marks[k]===true||marks[k]===false)lock(k);else quiz.querySelectorAll('.opt').forEach(b=>b.addEventListener('click',()=>pick(+b.dataset.k)));
+  if(marks[k]===true||marks[k]===false)lock(k);else if(TAPR(r))quiz.querySelectorAll('.screens .scr').forEach((sc,n)=>{const t=sc.querySelector('.tag').textContent;sc.dataset.k=n;sc.setAttribute('role','button');sc.tabIndex=0;sc.setAttribute('aria-label','Pick '+t+'. '+(sc.getAttribute('aria-label')||'').replace(/^Screen [AB]: /,''));sc.addEventListener('click',()=>pick(n));sc.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();pick(n)}})});else quiz.querySelectorAll('.opt').forEach(b=>b.addEventListener('click',()=>pick(+b.dataset.k)));
   document.getElementById('next').addEventListener('click',()=>{
     if(ro){const nx=nextOf(k);if(nx!==undefined){view=nx;render(view,true)}else show()}
     else{i++;saveQ();show()}
@@ -451,6 +462,7 @@ function render(k,ro){
 }
 function show(){view=null;only=null;if(i>=rounds.length)return finish();render(i,false)}
 function pick(k){
+  if(marks[i]===true||marks[i]===false)return;
   welcome=false;const wb=quiz.querySelector('.qback');if(wb)wb.remove();
   const r=rounds[i],ok=k===r.c;
   if(ok)score++;marks[i]=ok;picks[i]=k;undoQ=null;saveQ();
@@ -458,7 +470,7 @@ function pick(k){
   say(ok?'Correct. '+r.t:'Not quite. The answer is '+r.t);
   quiz.querySelector('.dots').outerHTML=dots();
   const nx=document.getElementById('next');nx.focus({preventScroll:true});
-  requestAnimationFrame(()=>{const w=document.getElementById('why').getBoundingClientRect(),n=nx.getBoundingClientRect(),pk=(quiz.querySelector('.opt.wrong')||quiz.querySelector('.opt.right')).getBoundingClientRect();
+  requestAnimationFrame(()=>{const w=document.getElementById('why').getBoundingClientRect(),n=nx.getBoundingClientRect(),pk=(quiz.querySelector('.opt.wrong,.scr.wrong')||quiz.querySelector('.opt.right,.scr.right')).getBoundingClientRect();
     const need=n.bottom+16-innerHeight;if(need<=0)return;
     const room=pk.top-16;const d=Math.min(need,Math.max(room,w.top-16));
     if(d>0)scrollBy({top:d,behavior:motion()})});

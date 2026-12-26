@@ -277,6 +277,14 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .back:active,.opt:active:not(:disabled),.ghostbtn:active,.sig:active{background:var(--press);transform:scale(.98)}.next:active{filter:brightness(.92)}.theme:active .tb-bg{fill:var(--press)}.theme:active{transform:scale(.94)}
 *{-webkit-tap-highlight-color:transparent}
 .qtext:focus,.result .big:focus{outline:none}
+/* tap a screen to answer */
+.screens .scr[data-k]{cursor:pointer;transition:border-color .2s,box-shadow .2s,transform .1s;-webkit-tap-highlight-color:transparent}
+@media (hover:hover) and (pointer:fine){.screens .scr[data-k]:hover{border-color:var(--hovline);box-shadow:0 0 0 1.5px var(--hovline)}}
+.screens .scr[data-k]:active{transform:scale(.98);border-color:var(--accent)}
+.screens .scr[data-k]:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.screens .scr.right{border-color:var(--ok);box-shadow:0 0 0 1.5px var(--ok)}
+.screens .scr.wrong{border-color:var(--bad);box-shadow:0 0 0 1.5px var(--bad)}
+.taphint{font-size:0.8125rem;color:var(--muted);text-align:center;margin:12px 0 0}
 </style>
 </head>
 <body>
@@ -365,40 +373,41 @@ const rounds=[
  {q:'You deleted the wrong email. Which screen lets you get it back?',
   a:scr('Screen A','Inbox',`<div class="mail">Team lunch Friday</div><div class="mail">Invoice #2041</div><div class="toast warn">Deleted</div>`,'','an inbox with two emails and a message at the bottom that says Deleted. There is no way to undo it.'),
   b:scr('Screen B','Inbox',`<div class="mail">Team lunch Friday</div><div class="mail">Invoice #2041</div><div class="toast warn"><span style="flex:1">Deleted</span><b class="undo">Undo</b></div>`,'','the same inbox with a message that says Deleted and an Undo button next to it.'),
-  o:['Screen A','Screen B','Neither'],c:1,
+  o:['Screen A','Screen B'],c:1,
   t:'Screen B.',
   w:'Everyone taps the wrong thing sometimes. A few seconds of "Undo" turns a slip into nothing, and it\'s kinder than asking "Are you sure?" every time, which people soon click through without reading.'},
  {q:'A pop-up appears while you\'re reading. Which one lets you get back to what you were doing?',
   a:scr('Screen A','News',`<div class="ln m"></div><div class="ln s"></div><div class="pop"><span class="xl">${ic.x}</span><span style="padding-right:34px;min-height:28px;display:flex;align-items:center">Allow alerts?</span><span class="mb">Allow</span><span class="mb ghost">Not now</span></div>`,'','a pop-up asking Allow alerts, with a large close button and two choices: Allow and Not now.'),
   b:scr('Screen B','News',`<div class="ln m"></div><div class="ln s"></div><div class="pop"><span>Allow alerts?</span><span class="mb">Allow</span></div>`,'','a pop-up asking Allow alerts with only one button, Allow. There is no close button and no way to say no.'),
-  o:['Screen A','Screen B','Both'],c:0,
+  o:['Screen A','Screen B'],c:0,
   t:'Screen A.',
   w:'A pop-up with only "Allow" is a trap: the only way out is to say yes or close the app. Give every pop-up a clear exit, like a close button big enough to tap and a "Not now", and let keyboard users leave with Esc.'},
  {q:'You\'re choosing a shoe size. Which screen waits for you to decide?',
   a:scr('Screen A','Shoes',`<div class="sm">Size</div><div class="sizes"><span>40</span><span class="on">41</span><span>42</span></div><div class="toast">${ic.check}Added to cart</div>`,'','you tap size 41 and it is added to your cart straight away, before you could check anything else.'),
   b:scr('Screen B','Shoes',`<div class="sm">Size</div><div class="sizes"><span>40</span><span class="on">41</span><span>42</span></div><span class="mb">Add to cart</span>`,'','you tap size 41, it is highlighted, and nothing else happens until you tap Add to cart.'),
-  o:['Screen A','Screen B','They\'re the same'],c:1,
+  o:['Screen A','Screen B'],c:1,
   t:'Screen B.',
   w:'Tapping a size is choosing, not buying. When picking an option does something big by itself, like adding to cart or jumping to a new page, people lose the chance to look around and change their mind. Let them pick, then confirm.'},
  {q:'A video starts playing with sound as soon as the page opens. Which page lets you stop it?',
   a:scr('Screen A','Recipes',`<div class="vid">${ic.spk}<span class="vctl"><span>${ic.pause}</span><span>${ic.mute}</span></span></div><div class="ln m"></div>`,'','a video playing with sound, with pause and mute buttons on it.'),
   b:scr('Screen B','Recipes',`<div class="vid">${ic.spk}<span class="vctl"><span class="vlbl">Sound on</span></span></div><div class="ln m"></div>`,'','a video playing with sound and no buttons to pause or mute it.'),
-  o:['Screen A','Screen B','Neither'],c:0,
+  o:['Screen A','Screen B'],c:0,
   t:'Screen A.',
   w:'Sound or motion that starts on its own is startling, and for screen reader users it can drown out their reader. Anything that plays by itself needs an easy pause and mute. Better still, don\'t start with sound at all.'},
  {q:'You\'re setting up an account and want to stop for now. Which screen lets you leave?',
   a:scr('Screen A','Set up',`<div class="pgb"><i><em style="width:50%"></em></i><span>Step 2 of 4</span></div><div class="fld">Company<b></b></div><span class="mb">Next</span><span class="mb ghost tight">Save &amp; exit</span>`,'','step 2 of 4 of an account setup, with Next and Save and exit buttons.'),
   b:scr('Screen B','Set up',`<div class="pgb"><i><em style="width:50%"></em></i><span>Step 2 of 4</span></div><div class="fld">Company<b></b></div><span class="mb">Next</span>`,'','step 2 of 4 of an account setup with only a Next button. There is no back, close or exit.'),
-  o:['Screen A','Screen B','Both'],c:0,
+  o:['Screen A','Screen B'],c:0,
   t:'Screen A.',
   w:'When "Next" is the only way forward and there\'s no way back or out, people feel trapped and often just close the app. Give every step a way back and a way to leave, and keep what they\'ve done so far. Back should always go one step back, to the screen people came from, never ahead, to the home screen or somewhere unexpected.'},
  {q:'An AI assistant is writing an email for you, and it\'s heading the wrong way. Which screen lets you take over?',
   a:scr('Screen A','Assistant',`<div class="say">Writing your email to the client…</div><div class="spinrow"><span class="spin"></span></div>`,'','an assistant writing an email, with a spinner and no way to stop it.'),
   b:scr('Screen B','Assistant',`<div class="say">Writing your email to the client…</div><div class="spinrow"><span class="spin"></span></div><div class="row2"><span class="mb ghost">${ic.stop}Stop</span><span class="mb ghost">Edit</span></div>`,'','an assistant writing an email, with a spinner and Stop and Edit buttons.'),
-  o:['Screen A','Screen B','Neither'],c:1,
+  o:['Screen A','Screen B'],c:1,
   t:'Screen B.',
   w:'When an AI works for you, you should still be the one in charge. A Stop button, and a way to edit or undo what it did, means you never have to wait for it to finish going the wrong way.'}
 ];
+const TAPR=r=>r.o.length===2&&r.o[0]==='Screen A'&&r.o[1]==='Screen B';
 const quiz=document.getElementById('quiz');
 let i=0,score=0,marks=[],picks=[],view=null,undoQ=null,only=null,welcome=false;
 const nextOf=k=>only?only.find(x=>x>k):(k+1<Math.min(i,rounds.length)?k+1:undefined);
@@ -429,6 +438,8 @@ quiz.addEventListener('click',e=>{const b=e.target.closest('[data-nav]');if(!b)r
 function lock(k){
   const r=rounds[k],p=picks[k],ok=marks[k]===true;
   quiz.querySelectorAll('.opt').forEach(b=>{b.disabled=true;const n=+b.dataset.k;if(n===r.c){b.classList.add('right');b.insertAdjacentHTML('beforeend',MK.ok)}else if(n===p){b.classList.add('wrong');b.insertAdjacentHTML('beforeend',MK.no)}});
+  const th=document.getElementById('taphint');if(th)th.remove();
+  if(TAPR(r))quiz.querySelectorAll('.screens .scr').forEach((sc,n)=>{if(sc.dataset.k!==undefined){delete sc.dataset.k;sc.setAttribute('role','img');sc.removeAttribute('tabindex');sc.setAttribute('aria-label',sc.getAttribute('aria-label').replace(/^Pick (Screen [AB])\. /,'$1: '))}if(n===r.c)sc.classList.add('right');else if(n===p)sc.classList.add('wrong')});
   const why=document.getElementById('why');why.insertAdjacentHTML('afterbegin',`<span class="vd ${ok?'ok':'no'}">${ok?'Correct':'Not quite'}</span>`);why.classList.add('show');
   document.getElementById('next').classList.add('show');
   if(/^Screen A/.test(r.o[0])&&r.c<2)quiz.querySelectorAll('.screens .scr').forEach((s,n)=>{const t=s.querySelector('.tag');if(!t)return;const ok=n===r.c;t.classList.add(ok?'right':'wrong');t.insertAdjacentHTML('beforeend',ok?MK.ok:MK.no)});
@@ -439,11 +450,11 @@ function render(k,ro){
   quiz.innerHTML=`<div class="qtop">${dots()}<span class="count">Pair ${k+1} of ${rounds.length}${ro?' · looking back':''}</span></div>${navHTML(k)}${welcome&&!ro&&k===i?`<p class="qback">Welcome back. You're on pair ${i+1} of ${rounds.length}, and your answers are saved.</p>`:''}
   <p class="qtext">${r.q}</p>
   <div class="screens sq">${r.a}${r.b}</div>${r.anim?`<button class="replay" type="button" id="replay"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.3-5.6"/><path d="M4 4v4h4"/></svg>Replay</button>`:''}
-  <div class="opts">${r.o.map((t,n)=>`<button class="opt" type="button" data-k="${n}">${t}</button>`).join('')}</div>
+  ${TAPR(r)?(marks[k]===true||marks[k]===false?'':'<p class="taphint" id="taphint">Tap the screen you’d pick.</p>'):`<div class="opts">${r.o.map((t,n)=>`<button class="opt" type="button" data-k="${n}">${t}</button>`).join('')}</div>`}
   <div class="why" id="why"><strong>${r.t}</strong>${r.w}</div>
   <button class="next" id="next" type="button">${label}</button>`;
   const rp=document.getElementById('replay');if(rp)rp.addEventListener('click',()=>quiz.querySelectorAll('.seq').forEach(e=>e.replaceWith(e.cloneNode(true))));
-  if(marks[k]===true||marks[k]===false)lock(k);else quiz.querySelectorAll('.opt').forEach(b=>b.addEventListener('click',()=>pick(+b.dataset.k)));
+  if(marks[k]===true||marks[k]===false)lock(k);else if(TAPR(r))quiz.querySelectorAll('.screens .scr').forEach((sc,n)=>{const t=sc.querySelector('.tag').textContent;sc.dataset.k=n;sc.setAttribute('role','button');sc.tabIndex=0;sc.setAttribute('aria-label','Pick '+t+'. '+(sc.getAttribute('aria-label')||'').replace(/^Screen [AB]: /,''));sc.addEventListener('click',()=>pick(n));sc.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();pick(n)}})});else quiz.querySelectorAll('.opt').forEach(b=>b.addEventListener('click',()=>pick(+b.dataset.k)));
   document.getElementById('next').addEventListener('click',()=>{
     if(ro){const nx=nextOf(k);if(nx!==undefined){view=nx;render(view,true)}else show()}
     else{i++;saveQ();show()}
@@ -451,6 +462,7 @@ function render(k,ro){
 }
 function show(){view=null;only=null;if(i>=rounds.length)return finish();render(i,false)}
 function pick(k){
+  if(marks[i]===true||marks[i]===false)return;
   welcome=false;const wb=quiz.querySelector('.qback');if(wb)wb.remove();
   const r=rounds[i],ok=k===r.c;
   if(ok)score++;marks[i]=ok;picks[i]=k;undoQ=null;saveQ();
@@ -458,7 +470,7 @@ function pick(k){
   say(ok?'Correct. '+r.t:'Not quite. The answer is '+r.t);
   quiz.querySelector('.dots').outerHTML=dots();
   const nx=document.getElementById('next');nx.focus({preventScroll:true});
-  requestAnimationFrame(()=>{const w=document.getElementById('why').getBoundingClientRect(),n=nx.getBoundingClientRect(),pk=(quiz.querySelector('.opt.wrong')||quiz.querySelector('.opt.right')).getBoundingClientRect();
+  requestAnimationFrame(()=>{const w=document.getElementById('why').getBoundingClientRect(),n=nx.getBoundingClientRect(),pk=(quiz.querySelector('.opt.wrong,.scr.wrong')||quiz.querySelector('.opt.right,.scr.right')).getBoundingClientRect();
     const need=n.bottom+16-innerHeight;if(need<=0)return;
     const room=pk.top-16;const d=Math.min(need,Math.max(room,w.top-16));
     if(d>0)scrollBy({top:d,behavior:motion()})});

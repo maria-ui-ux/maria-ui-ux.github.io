@@ -202,6 +202,14 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .back:active,.opt:active:not(:disabled),.ghostbtn:active,.sig:active{background:var(--press);transform:scale(.98)}.next:active{filter:brightness(.92)}.theme:active .tb-bg{fill:var(--press)}.theme:active{transform:scale(.94)}
 *{-webkit-tap-highlight-color:transparent}
 .qtext:focus,.result .big:focus{outline:none}
+/* tap a screen to answer */
+.screens .scr[data-k]{cursor:pointer;transition:border-color .2s,box-shadow .2s,transform .1s;-webkit-tap-highlight-color:transparent}
+@media (hover:hover) and (pointer:fine){.screens .scr[data-k]:hover{border-color:var(--hovline);box-shadow:0 0 0 1.5px var(--hovline)}}
+.screens .scr[data-k]:active{transform:scale(.98);border-color:var(--accent)}
+.screens .scr[data-k]:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.screens .scr.right{border-color:var(--ok);box-shadow:0 0 0 1.5px var(--ok)}
+.screens .scr.wrong{border-color:var(--bad);box-shadow:0 0 0 1.5px var(--bad)}
+.taphint{font-size:0.8125rem;color:var(--muted);text-align:center;margin:12px 0 0}
 </style>
 </head>
 <body>
@@ -278,40 +286,41 @@ const rounds=[
  {q:'A screen reader reads both toolbars out loud. Which one leaves people guessing?',
   a:scr('Screen A','Recipe',`<div class="ln m"></div><div class="ln s"></div><div class="say">${ic.spk}“Share. Like. Save.”</div>${tbr(true)}`,'','a recipe page. The screen reader says “Share. Like. Save.” The icons at the bottom are labelled Share, Like and Save.'),
   b:scr('Screen B','Recipe',`<div class="ln m"></div><div class="ln s"></div><div class="say">${ic.spk}“Button. Button. Button.”</div>${tbr(false)}`,'','the same recipe page. The screen reader says “Button. Button. Button.” The icons at the bottom have no labels.'),
-  o:['Screen A','Screen B','Neither, icons are clear enough'],c:1,
+  o:['Screen A','Screen B'],c:1,
   t:'Screen B.',
   w:'A screen reader can\'t see icons. It reads the name each button has in the code, and with no name it just says "button", so people can\'t tell Share from Save. Give every button a name. It can be hidden (developers: an aria-label, not a class or file name), but a visible label is even better: it helps everyone.'},
  {q:'You\'re holding your phone in one hand on a moving bus. Which pop-up is easier to close?',
   a:scr('Screen A','Offer',`<div class="sheet"><span class="xl">${ic.x}</span><div class="ln m" style="margin-top:30px"></div><div class="lkb"><span>Terms</span><span>Privacy</span></div></div>`,'','an offer pop-up with a big round close button, about a thumb wide, and large Terms and Privacy links spaced apart.'),
   b:scr('Screen B','Offer',`<div class="sheet"><span class="xs">${ic.x}</span><div class="ln m" style="margin-top:18px"></div><div class="ln s"></div><div class="lk"><span>Terms</span><span>Privacy</span><span>Help</span></div></div>`,'','an offer pop-up with a tiny close button in the corner, and small Terms, Privacy and Help links squeezed together.'),
-  o:['Screen A','Screen B','They\'re the same'],c:0,
+  o:['Screen A','Screen B'],c:0,
   t:'Screen A.',
   w:'Tiny targets packed together are hard for everyone on the move, and very hard for people with shaky hands. Make things you tap big enough for a thumb and leave space between them.'},
  {q:'Someone uses large text on their phone. Which screen still shows who they\'re paying?',
   a:scr('Screen A','Transfer',`<span class="chip">Aa Large text</span><div class="bigt">Send to</div><div class="bigt" style="margin-top:-6px">Siti Nur Aisyah binti Ahmad</div><span class="mb">Send</span>`,'ph','large text is on. It says “Send to Siti Nur Aisyah binti Ahmad” and the name wraps onto new lines, so it shows in full.'),
   b:scr('Screen B','Transfer',`<span class="chip">Aa Large text</span><div class="bigt">Send to</div><div class="bigt clip" style="margin-top:-6px">Siti Nur Aisyah binti Ahmad</div><span class="mb">Send</span>`,'ph','large text is on. It says “Send to Siti Nur Aisy…” and the name is cut off at the edge of the screen.'),
-  o:['Screen A','Screen B','Both'],c:0,
+  o:['Screen A','Screen B'],c:0,
   t:'Screen A.',
   w:'In Screen B the name is cut off, so you can\'t check who you\'re sending money to. Many people use larger text. Let text wrap onto new lines instead of cutting it off.'},
  {q:'Siti doesn\'t have a last name. Which form fits her name?',
   a:scr('Screen A','Sign up',`<div class="fld">First name<b>Siti</b></div><div class="fld">Last name<b class="bad"></b><div class="err">Last name is required</div></div><span class="mb">Sign up</span>`,'','a sign-up form with First name, filled in as Siti, and an empty Last name field with the error “Last name is required”.'),
   b:scr('Screen B','Sign up',`<div class="fld">Full name<b>Siti binti Ahmad</b></div><div class="fld">Preferred name<b>Siti</b></div><span class="mb">Sign up</span>`,'','a sign-up form with a Full name field, filled in as Siti binti Ahmad, and a Preferred name field, filled in as Siti.'),
-  o:['Screen A','Screen B','Both'],c:1,
+  o:['Screen A','Screen B'],c:1,
   t:'Screen B.',
   w:'Not everyone has a first and last name. Many Malay and Malaysian Indian names use "bin", "binti" or "a/l" and the father\'s first name instead of a last name, and some people have just one name. One "Full name" field plus "Preferred name" works for everyone, and the app greets her as Siti, not "Ms Ahmad".'},
  {q:'Someone opens the app for the first time. Which screen helps them start?',
   a:scr('Screen A','Expenses',`<div class="empty">${ic.plus}${ic.wallet}${ic.chart}</div>`,'','an empty expenses screen with three icons and no words.'),
   b:scr('Screen B','Expenses',`<div class="hint">Tap + to add your first expense. You can split it with friends later.</div><span class="skip">Skip</span><div class="empty" style="flex:0">${ic.plus}</div>`,'','an expenses screen with a tip: “Tap + to add your first expense. You can split it with friends later.” Below it are a Skip link and a + button.'),
-  o:['Screen A','Screen B','Neither'],c:1,
+  o:['Screen A','Screen B'],c:1,
   t:'Screen B.',
   w:'First-timers need a hint to get going, but regulars don\'t, and tapping "Skip" every day is an extra step. So show the tip only while the screen is still empty. Once they add their first expense or tap "Skip", it never comes back. Keep a small "?" so anyone can find the help again. Then give regulars quicker ways, like "Add again" for an expense they log every week.'},
  {q:'You\'re watching on a quiet train with no earphones. Which video still works?',
   a:scr('Screen A','Video',`<div class="vid"><span class="cap">“Add two spoons of sugar, then stir.”</span><span class="vctl"><span class="vlbl">0:12 / 1:30</span></span></div><span class="chip">Captions on</span>`,'','a video playing with captions on. The caption reads “Add two spoons of sugar, then stir.”'),
   b:scr('Screen B','Video',`<div class="vid">${ic.play}<span class="vctl"><span class="vlbl">0:12 / 1:30</span></span></div><span class="chip">Sound only</span>`,'','a video playing with sound only and no captions.'),
-  o:['Screen A','Screen B','Both'],c:0,
+  o:['Screen A','Screen B'],c:0,
   t:'Screen A.',
   w:'Captions help Deaf and hard-of-hearing people, and anyone who can\'t play sound right now. Designing for one group often helps everyone.'}
 ];
+const TAPR=r=>r.o.length===2&&r.o[0]==='Screen A'&&r.o[1]==='Screen B';
 const quiz=document.getElementById('quiz');
 let i=0,score=0,marks=[],picks=[],view=null,undoQ=null,only=null,welcome=false;
 const nextOf=k=>only?only.find(x=>x>k):(k+1<Math.min(i,rounds.length)?k+1:undefined);
@@ -342,6 +351,8 @@ quiz.addEventListener('click',e=>{const b=e.target.closest('[data-nav]');if(!b)r
 function lock(k){
   const r=rounds[k],p=picks[k],ok=marks[k]===true;
   quiz.querySelectorAll('.opt').forEach(b=>{b.disabled=true;const n=+b.dataset.k;if(n===r.c){b.classList.add('right');b.insertAdjacentHTML('beforeend',MK.ok)}else if(n===p){b.classList.add('wrong');b.insertAdjacentHTML('beforeend',MK.no)}});
+  const th=document.getElementById('taphint');if(th)th.remove();
+  if(TAPR(r))quiz.querySelectorAll('.screens .scr').forEach((sc,n)=>{if(sc.dataset.k!==undefined){delete sc.dataset.k;sc.setAttribute('role','img');sc.removeAttribute('tabindex');sc.setAttribute('aria-label',sc.getAttribute('aria-label').replace(/^Pick (Screen [AB])\. /,'$1: '))}if(n===r.c)sc.classList.add('right');else if(n===p)sc.classList.add('wrong')});
   const why=document.getElementById('why');why.insertAdjacentHTML('afterbegin',`<span class="vd ${ok?'ok':'no'}">${ok?'Correct':'Not quite'}</span>`);why.classList.add('show');
   document.getElementById('next').classList.add('show');
   if(/^Screen A/.test(r.o[0])&&r.c<2)quiz.querySelectorAll('.screens .scr').forEach((s,n)=>{const t=s.querySelector('.tag');if(!t)return;const ok=n===r.c;t.classList.add(ok?'right':'wrong');t.insertAdjacentHTML('beforeend',ok?MK.ok:MK.no)});
@@ -352,11 +363,11 @@ function render(k,ro){
   quiz.innerHTML=`<div class="qtop">${dots()}<span class="count">Pair ${k+1} of ${rounds.length}${ro?' · looking back':''}</span></div>${navHTML(k)}${welcome&&!ro&&k===i?`<p class="qback">Welcome back. You're on pair ${i+1} of ${rounds.length}, and your answers are saved.</p>`:''}
   <p class="qtext">${r.q}</p>
   <div class="screens sq">${r.a}${r.b}</div>${r.anim?`<button class="replay" type="button" id="replay"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.3-5.6"/><path d="M4 4v4h4"/></svg>Replay</button>`:''}
-  <div class="opts">${r.o.map((t,n)=>`<button class="opt" type="button" data-k="${n}">${t}</button>`).join('')}</div>
+  ${TAPR(r)?(marks[k]===true||marks[k]===false?'':'<p class="taphint" id="taphint">Tap the screen you’d pick.</p>'):`<div class="opts">${r.o.map((t,n)=>`<button class="opt" type="button" data-k="${n}">${t}</button>`).join('')}</div>`}
   <div class="why" id="why"><strong>${r.t}</strong>${r.w}</div>
   <button class="next" id="next" type="button">${label}</button>`;
   const rp=document.getElementById('replay');if(rp)rp.addEventListener('click',()=>quiz.querySelectorAll('.seq').forEach(e=>e.replaceWith(e.cloneNode(true))));
-  if(marks[k]===true||marks[k]===false)lock(k);else quiz.querySelectorAll('.opt').forEach(b=>b.addEventListener('click',()=>pick(+b.dataset.k)));
+  if(marks[k]===true||marks[k]===false)lock(k);else if(TAPR(r))quiz.querySelectorAll('.screens .scr').forEach((sc,n)=>{const t=sc.querySelector('.tag').textContent;sc.dataset.k=n;sc.setAttribute('role','button');sc.tabIndex=0;sc.setAttribute('aria-label','Pick '+t+'. '+(sc.getAttribute('aria-label')||'').replace(/^Screen [AB]: /,''));sc.addEventListener('click',()=>pick(n));sc.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();pick(n)}})});else quiz.querySelectorAll('.opt').forEach(b=>b.addEventListener('click',()=>pick(+b.dataset.k)));
   document.getElementById('next').addEventListener('click',()=>{
     if(ro){const nx=nextOf(k);if(nx!==undefined){view=nx;render(view,true)}else show()}
     else{i++;saveQ();show()}
@@ -364,6 +375,7 @@ function render(k,ro){
 }
 function show(){view=null;only=null;if(i>=rounds.length)return finish();render(i,false)}
 function pick(k){
+  if(marks[i]===true||marks[i]===false)return;
   welcome=false;const wb=quiz.querySelector('.qback');if(wb)wb.remove();
   const r=rounds[i],ok=k===r.c;
   if(ok)score++;marks[i]=ok;picks[i]=k;undoQ=null;saveQ();
@@ -371,7 +383,7 @@ function pick(k){
   say(ok?'Correct. '+r.t:'Not quite. The answer is '+r.t);
   quiz.querySelector('.dots').outerHTML=dots();
   const nx=document.getElementById('next');nx.focus({preventScroll:true});
-  requestAnimationFrame(()=>{const w=document.getElementById('why').getBoundingClientRect(),n=nx.getBoundingClientRect(),pk=(quiz.querySelector('.opt.wrong')||quiz.querySelector('.opt.right')).getBoundingClientRect();
+  requestAnimationFrame(()=>{const w=document.getElementById('why').getBoundingClientRect(),n=nx.getBoundingClientRect(),pk=(quiz.querySelector('.opt.wrong,.scr.wrong')||quiz.querySelector('.opt.right,.scr.right')).getBoundingClientRect();
     const need=n.bottom+16-innerHeight;if(need<=0)return;
     const room=pk.top-16;const d=Math.min(need,Math.max(room,w.top-16));
     if(d>0)scrollBy({top:d,behavior:motion()})});

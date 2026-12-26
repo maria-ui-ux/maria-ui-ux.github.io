@@ -277,6 +277,14 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .back:active,.opt:active:not(:disabled),.ghostbtn:active,.sig:active{background:var(--press);transform:scale(.98)}.next:active{filter:brightness(.92)}.theme:active .tb-bg{fill:var(--press)}.theme:active{transform:scale(.94)}
 *{-webkit-tap-highlight-color:transparent}
 .qtext:focus,.result .big:focus{outline:none}
+/* tap a screen to answer */
+.screens .scr[data-k]{cursor:pointer;transition:border-color .2s,box-shadow .2s,transform .1s;-webkit-tap-highlight-color:transparent}
+@media (hover:hover) and (pointer:fine){.screens .scr[data-k]:hover{border-color:var(--hovline);box-shadow:0 0 0 1.5px var(--hovline)}}
+.screens .scr[data-k]:active{transform:scale(.98);border-color:var(--accent)}
+.screens .scr[data-k]:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.screens .scr.right{border-color:var(--ok);box-shadow:0 0 0 1.5px var(--ok)}
+.screens .scr.wrong{border-color:var(--bad);box-shadow:0 0 0 1.5px var(--bad)}
+.taphint{font-size:0.8125rem;color:var(--muted);text-align:center;margin:12px 0 0}
 </style>
 </head>
 <body>
@@ -366,40 +374,41 @@ const rounds=[
  {q:'Your friend WhatsApps their account number. Which transfer screen saves you from memorising it?',
   a:scr('Screen A','Transfer',`<div class="sm" style="display:flex;justify-content:space-between;gap:6px"><span>Account no.</span><span style="color:var(--accent)">Pasted</span></div><div class="fld"><b>1640 2287 3391</b></div><div class="kv" style="border:1.5px solid var(--ok);border-radius:8px;padding:6px 8px"><span>Account holder</span><b>Nur Aina</b></div><span class="mb">Continue</span>`,'','a transfer screen where the account number 1640 2287 3391 was pasted in, and the account holder name Nur Aina is shown, highlighted, before you continue.'),
   b:scr('Screen B','Transfer',`<div class="fld">Account number<b></b></div><div class="sm">Type the 12-digit account number.</div><span class="mb">Continue</span>`,'','a transfer screen with an empty account number field that asks you to type the 12-digit number. You have to switch apps and remember it.'),
-  o:['Screen A','Screen B','Neither'],c:0,
+  o:['Screen A','Screen B'],c:0,
   t:'Screen A.',
   w:'Carrying a 12-digit number between apps is a memory test with real stakes: one wrong digit and the money goes to a stranger. Offer to paste what was just copied, show the account holder\'s name so people recognise it instead of re-checking digits, and save payees for next time. For people with memory or attention difficulties, this can be the difference between paying and giving up.'},
  {q:'You\'re on the payment step. Which screen reminds you what you\'re paying for?',
   a:scr('Screen A','Payment',`<div class="fld">Card<b>•••• 4417</b></div><span class="mb">Pay RM 89</span>`,'','a payment screen with your card and a Pay RM 89 button, but nothing about what you are buying.'),
   b:scr('Screen B','Payment',`<div class="kv"><span>Plan</span><b>Plus · 12 months</b></div><div class="fld">Card<b>•••• 4417</b></div><span class="mb">Pay RM 89</span>`,'','a payment screen that shows the Plus plan for 12 months, your card, and a Pay RM 89 button.'),
-  o:['Screen A','Screen B','They\'re the same'],c:1,
+  o:['Screen A','Screen B'],c:1,
   t:'Screen B.',
   w:'Three screens ago you picked a plan. Now you\'re asked to pay and have to remember which one, or go back and check. Keep earlier choices in view on later steps, so people recognise them instead of recalling them.'},
  {q:'You\'ve ordered here before. Which checkout saves you typing?',
   a:scr('Screen A','Checkout',`<div class="fld">Address<b></b></div><div class="fld">Postcode<b></b></div><span class="mb">Continue</span>`,'','a checkout with empty address and postcode fields to type in again.'),
   b:scr('Screen B','Checkout',`<div class="sm">Deliver to</div><div class="addr">Home<span class="sm">12 Jalan Mawar</span><span class="lnk">Change</span></div><span class="mb">Continue</span>`,'','a checkout that already shows your Home address, 12 Jalan Mawar, with a Change link.'),
-  o:['Screen A','Screen B','Neither'],c:1,
+  o:['Screen A','Screen B'],c:1,
   t:'Screen B.',
   w:'Asking for the same details again makes people dig them out of memory, and every re-type is a chance for a typo. Offer what they gave before, let the browser autofill the rest, and make it easy to change.'},
  {q:'You want something you searched for yesterday. Which search box helps?',
   a:scr('Screen A','Shop',`<div class="fld"><b>${ic.search}&nbsp;Search</b></div><div class="sm">Recent</div><div class="lkb"><span>running shoes</span><span>yoga mat</span></div>`,'','a search box with your recent searches underneath: running shoes and yoga mat.'),
   b:scr('Screen B','Shop',`<div class="fld"><b>${ic.search}&nbsp;Search</b></div><div class="empty">${ic.search}</div>`,'','an empty search box with nothing underneath.'),
-  o:['Screen A','Screen B','Both'],c:0,
+  o:['Screen A','Screen B'],c:0,
   t:'Screen A.',
   w:'"What was it called again?" Showing recent searches, recent items and favourites lets people pick instead of remembering. Recognising something is much easier than recalling it from scratch.'},
  {q:'You\'re creating a password. Which screen tells you the rules before you get it wrong?',
   a:scr('Screen A','Sign up',`<div class="fld">Password<b class="bad">••••••••</b><div class="err">Password doesn\'t meet the requirements</div></div><span class="mb">Create account</span>`,'','a password field with an error that only says the password does not meet the requirements, without saying what they are.'),
   b:scr('Screen B','Sign up',`<div class="fld">Password<b>••••••••</b></div><div class="rules"><span class="y">✓ 8+ characters</span><span class="y">✓ A number</span><span>○ A symbol</span></div><span class="mb">Create account</span>`,'','a password field with the rules listed below it, ticked off as you type: 8 or more characters done, a number done, a symbol still needed.'),
-  o:['Screen A','Screen B','Neither'],c:1,
+  o:['Screen A','Screen B'],c:1,
   t:'Screen B.',
   w:'Hidden rules turn sign-up into a guessing game: people have to remember what failed and try again. Show the rules up front and tick them off as people type, so there\'s nothing to remember.'},
  {q:'You come back to an AI chat from last week. Which one picks up where you left off?',
   a:scr('Screen A','Assistant',`<div class="say" style="padding:8px 9px;line-height:1.45"><span>Welcome back! Still planning Bali, <span style="white-space:nowrap">4–9 March?</span></span></div><div class="row2"><span class="mb ghost">Edit</span><span class="mb">Yes</span></div>`,'','an assistant that says welcome back, still planning Bali from 4 to 9 March, with Edit and Yes buttons.'),
   b:scr('Screen B','Assistant',`<div class="say" style="padding:8px 9px;line-height:1.45">Hi! How can I help you today?</div><div class="ln m"></div><div class="ln s"></div>`,'','an assistant that only says Hi, how can I help you today, as if you had never talked before.'),
-  o:['Screen A','Screen B','Neither'],c:0,
+  o:['Screen A','Screen B'],c:0,
   t:'Screen A.',
   w:'Starting over means re-explaining your dates, budget and plans from memory. A good assistant shows what it remembers, so you can recognise it, and lets you change or clear it.'}
 ];
+const TAPR=r=>r.o.length===2&&r.o[0]==='Screen A'&&r.o[1]==='Screen B';
 const quiz=document.getElementById('quiz');
 let i=0,score=0,marks=[],picks=[],view=null,undoQ=null,only=null,welcome=false;
 const nextOf=k=>only?only.find(x=>x>k):(k+1<Math.min(i,rounds.length)?k+1:undefined);
@@ -430,6 +439,8 @@ quiz.addEventListener('click',e=>{const b=e.target.closest('[data-nav]');if(!b)r
 function lock(k){
   const r=rounds[k],p=picks[k],ok=marks[k]===true;
   quiz.querySelectorAll('.opt').forEach(b=>{b.disabled=true;const n=+b.dataset.k;if(n===r.c){b.classList.add('right');b.insertAdjacentHTML('beforeend',MK.ok)}else if(n===p){b.classList.add('wrong');b.insertAdjacentHTML('beforeend',MK.no)}});
+  const th=document.getElementById('taphint');if(th)th.remove();
+  if(TAPR(r))quiz.querySelectorAll('.screens .scr').forEach((sc,n)=>{if(sc.dataset.k!==undefined){delete sc.dataset.k;sc.setAttribute('role','img');sc.removeAttribute('tabindex');sc.setAttribute('aria-label',sc.getAttribute('aria-label').replace(/^Pick (Screen [AB])\. /,'$1: '))}if(n===r.c)sc.classList.add('right');else if(n===p)sc.classList.add('wrong')});
   const why=document.getElementById('why');why.insertAdjacentHTML('afterbegin',`<span class="vd ${ok?'ok':'no'}">${ok?'Correct':'Not quite'}</span>`);why.classList.add('show');
   document.getElementById('next').classList.add('show');
   if(/^Screen A/.test(r.o[0])&&r.c<2)quiz.querySelectorAll('.screens .scr').forEach((s,n)=>{const t=s.querySelector('.tag');if(!t)return;const ok=n===r.c;t.classList.add(ok?'right':'wrong');t.insertAdjacentHTML('beforeend',ok?MK.ok:MK.no)});
@@ -440,11 +451,11 @@ function render(k,ro){
   quiz.innerHTML=`<div class="qtop">${dots()}<span class="count">Pair ${k+1} of ${rounds.length}${ro?' · looking back':''}</span></div>${navHTML(k)}${welcome&&!ro&&k===i?`<p class="qback">Welcome back. You're on pair ${i+1} of ${rounds.length}, and your answers are saved.</p>`:''}
   <p class="qtext">${r.q}</p>
   <div class="screens sq">${r.a}${r.b}</div>${r.anim?`<button class="replay" type="button" id="replay"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.3-5.6"/><path d="M4 4v4h4"/></svg>Replay</button>`:''}
-  <div class="opts">${r.o.map((t,n)=>`<button class="opt" type="button" data-k="${n}">${t}</button>`).join('')}</div>
+  ${TAPR(r)?(marks[k]===true||marks[k]===false?'':'<p class="taphint" id="taphint">Tap the screen you’d pick.</p>'):`<div class="opts">${r.o.map((t,n)=>`<button class="opt" type="button" data-k="${n}">${t}</button>`).join('')}</div>`}
   <div class="why" id="why"><strong>${r.t}</strong>${r.w}</div>
   <button class="next" id="next" type="button">${label}</button>`;
   const rp=document.getElementById('replay');if(rp)rp.addEventListener('click',()=>quiz.querySelectorAll('.seq').forEach(e=>e.replaceWith(e.cloneNode(true))));
-  if(marks[k]===true||marks[k]===false)lock(k);else quiz.querySelectorAll('.opt').forEach(b=>b.addEventListener('click',()=>pick(+b.dataset.k)));
+  if(marks[k]===true||marks[k]===false)lock(k);else if(TAPR(r))quiz.querySelectorAll('.screens .scr').forEach((sc,n)=>{const t=sc.querySelector('.tag').textContent;sc.dataset.k=n;sc.setAttribute('role','button');sc.tabIndex=0;sc.setAttribute('aria-label','Pick '+t+'. '+(sc.getAttribute('aria-label')||'').replace(/^Screen [AB]: /,''));sc.addEventListener('click',()=>pick(n));sc.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();pick(n)}})});else quiz.querySelectorAll('.opt').forEach(b=>b.addEventListener('click',()=>pick(+b.dataset.k)));
   document.getElementById('next').addEventListener('click',()=>{
     if(ro){const nx=nextOf(k);if(nx!==undefined){view=nx;render(view,true)}else show()}
     else{i++;saveQ();show()}
@@ -452,6 +463,7 @@ function render(k,ro){
 }
 function show(){view=null;only=null;if(i>=rounds.length)return finish();render(i,false)}
 function pick(k){
+  if(marks[i]===true||marks[i]===false)return;
   welcome=false;const wb=quiz.querySelector('.qback');if(wb)wb.remove();
   const r=rounds[i],ok=k===r.c;
   if(ok)score++;marks[i]=ok;picks[i]=k;undoQ=null;saveQ();
@@ -459,7 +471,7 @@ function pick(k){
   say(ok?'Correct. '+r.t:'Not quite. The answer is '+r.t);
   quiz.querySelector('.dots').outerHTML=dots();
   const nx=document.getElementById('next');nx.focus({preventScroll:true});
-  requestAnimationFrame(()=>{const w=document.getElementById('why').getBoundingClientRect(),n=nx.getBoundingClientRect(),pk=(quiz.querySelector('.opt.wrong')||quiz.querySelector('.opt.right')).getBoundingClientRect();
+  requestAnimationFrame(()=>{const w=document.getElementById('why').getBoundingClientRect(),n=nx.getBoundingClientRect(),pk=(quiz.querySelector('.opt.wrong,.scr.wrong')||quiz.querySelector('.opt.right,.scr.right')).getBoundingClientRect();
     const need=n.bottom+16-innerHeight;if(need<=0)return;
     const room=pk.top-16;const d=Math.min(need,Math.max(room,w.top-16));
     if(d>0)scrollBy({top:d,behavior:motion()})});
