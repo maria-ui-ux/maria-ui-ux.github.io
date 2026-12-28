@@ -316,6 +316,20 @@ html.dark .mini.full{background-color:rgba(255,255,255,.08);border-color:transpa
 
 /* dark mode: the empty part of the score bar stays visible over any content */
 html.dark .meter .track,html.dark .mini .track{background:rgba(255,255,255,.16);box-shadow:inset 0 0 0 1px rgba(255,255,255,.05)}
+
+/* dark mode: softer border on ticked checklist items */
+html.dark .checks label:has(input:checked),html.dark .checks label:has(input:checked):hover{border-color:rgba(170,121,251,.45)}
+
+/* dark mode: lavender liquid glass score card (light-catching rim, soft lavender tint and glow); the bar starts from it and fades it out as it stretches */
+html.dark .meter{isolation:isolate}
+html.dark .meter,html.dark .mini{background-color:rgba(255,255,255,.03);border-color:transparent;box-shadow:inset 0 1px 0 rgba(230,218,255,.12),0 10px 30px rgba(0,0,0,.45),0 0 30px rgba(170,121,251,.10)}
+html.dark .meter::before,html.dark .mini::before,html.dark .meter::after,html.dark .mini::after{content:"";position:absolute;inset:0;border-radius:inherit;corner-shape:squircle;pointer-events:none;z-index:-1;transition:opacity .42s cubic-bezier(.32,.72,0,1)}
+html.dark .meter::before,html.dark .mini::before{padding:1px;background:linear-gradient(145deg,rgba(214,190,255,.65),rgba(170,121,251,.12) 38%,rgba(170,121,251,.05) 62%,rgba(214,190,255,.32));-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
+html.dark .meter::after,html.dark .mini::after{background:linear-gradient(160deg,rgba(170,121,251,.13),rgba(170,121,251,.04) 70%)}
+html.dark .mini.full::before,html.dark .mini.full::after{opacity:0}
+html.dark .mini.full{background-color:rgba(255,255,255,.08);border-color:transparent transparent rgba(255,255,255,.10);box-shadow:0 8px 24px rgba(0,0,0,.4)}
+html.dark .mini.noanim::before,html.dark .mini.noanim::after{transition:none}
+@media (min-width:761px){html.dark .mini.full::before,html.dark .mini.full::after{opacity:1}html.dark .mini.full{background-color:rgba(255,255,255,.03);border-color:transparent;box-shadow:inset 0 1px 0 rgba(230,218,255,.12),0 10px 30px rgba(0,0,0,.45),0 0 30px rgba(170,121,251,.10)}}
 </style>
 </head>
 <body>
