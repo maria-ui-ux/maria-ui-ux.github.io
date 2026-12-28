@@ -226,15 +226,12 @@ h2{font-size:1.75rem;line-height:1.1;text-wrap:balance}
 .meter{margin-top:20px;background:var(--card);padding:18px 20px;box-shadow:var(--shadow);position:sticky;top:0;z-index:5;transition:margin .25s ease,padding .25s ease,border-radius .25s ease,background .25s ease,box-shadow .25s ease}
 html{overflow-x:clip}
 @supports ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
-.meter{background:rgba(255,255,255,.88);background:color-mix(in srgb,var(--card) 88%,transparent);-webkit-backdrop-filter:blur(20px) saturate(180%);backdrop-filter:blur(20px) saturate(180%);border:1px solid rgba(34,34,39,.10);box-shadow:inset 0 1px 0 rgba(255,255,255,.85),inset 0 0 0 1px rgba(255,255,255,.35),0 2px 6px rgba(34,34,39,.05),0 10px 24px rgba(34,34,39,.06)}
-html.dark .meter{background:rgba(36,34,43,.9);background:color-mix(in srgb,var(--card) 90%,transparent);border-color:rgba(255,255,255,.14);box-shadow:inset 0 1px 0 rgba(255,255,255,.12),inset 0 0 0 1px rgba(255,255,255,.04),0 2px 6px rgba(0,0,0,.3),0 10px 24px rgba(0,0,0,.35)}}
+.meter{background:rgba(255,255,255,.30);-webkit-backdrop-filter:blur(20px) saturate(180%);backdrop-filter:blur(20px) saturate(180%);border:1px solid rgba(34,34,39,.10);box-shadow:inset 0 1px 0 rgba(255,255,255,.85),inset 0 0 0 1px rgba(255,255,255,.35),0 2px 6px rgba(34,34,39,.05),0 10px 24px rgba(34,34,39,.06)}
+html.dark .meter{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.14);box-shadow:inset 0 1px 0 rgba(255,255,255,.12),inset 0 0 0 1px rgba(255,255,255,.04),0 2px 6px rgba(0,0,0,.3),0 10px 24px rgba(0,0,0,.35)}}
 @media (max-width:760px){.meter.stuck{margin-left:calc(50% - 50vw);margin-right:calc(50% - 50vw);padding:calc(14px + env(safe-area-inset-top,0px)) calc(50vw - 50% + 20px) 12px;border-radius:0;corner-shape:round;border-width:0 0 1px;box-shadow:inset 0 -1px 0 rgba(255,255,255,.6),0 6px 18px rgba(34,34,39,.06)}html.dark .meter.stuck{box-shadow:0 1px 0 rgba(0,0,0,.4),0 8px 24px rgba(0,0,0,.4),inset 0 -1px 1px rgba(255,255,255,.12)}}
 @media (min-width:761px){.meter{top:12px}.meter.stuck{padding:14px 20px 12px}}
 .meter.stuck .n{font-size:1.5rem}
 .meter.stuck .verdict{font-size:0.875rem;margin-top:6px}
-/* compact when stuck: short label */
-.meter.stuck .lname{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
-.meter.stuck .saved{display:none}
 .meter .top{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}
 .meter .n{font-size:1.75rem;color:var(--accent);font-variant-numeric:tabular-nums}
 .track{height:10px;border-radius:999px;background:var(--line);margin-top:10px;overflow:hidden}
@@ -297,7 +294,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
     <a class="back" href="./"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>All quizzes</a>
     <p class="hand">UX principle 9 of 23</p>
     <h1>Aesthetic and minimalist design</h1>
-    <p class="lede"><span class="pdef">Usable first, beautiful too, with only what matters on screen.</span> Six pairs of screens, about 2 minutes. Pick the one that stays easy to use, then check your own product.</p>
+    <p class="lede"><span class="pdef">Usable first, beautiful too, with only what matters on screen.</span> Six pairs of screens from everyday apps, about 2 minutes. In each, one keeps the task easy and the other lets looks get in the way. Spot it, then run the checklist on your own product.</p>
   </header>
 
   <section class="band" style="padding-top:12px" aria-label="Quiz">
@@ -310,7 +307,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
     <p class="sub">Open your app or site next to this page. Tick each item that's already true everywhere, not just on most screens.</p>
     <div id="meterSentinel" aria-hidden="true" style="height:1px;margin-bottom:-1px"></div>
     <div class="meter sq" id="meter">
-      <div class="top"><span>Your <span class="lname">aesthetic and minimalist design </span>score</span><span class="n" id="scoreN">0 / 18</span></div>
+      <div class="top"><span>Your aesthetic and minimalist design score</span><span class="n" id="scoreN">0 / 18</span></div>
       <div class="track"><div class="fill" id="fill"></div></div>
       <p class="verdict" id="verdict">Start ticking to see where you stand.</p>
       <p class="saved" id="saved" hidden>Saved on this device</p>
