@@ -187,6 +187,37 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .screens .scr.right{border-color:var(--ok);box-shadow:0 0 0 1.5px var(--ok)}
 .screens .scr.wrong{border-color:var(--bad);box-shadow:0 0 0 1.5px var(--bad)}
 .taphint{font-size:0.8125rem;color:var(--muted);text-align:center;margin:12px 0 0}
+
+/* compact score bar: slides in when the score card scrolls away; moves with transform only, so nothing below it shifts */
+.meter{position:relative;top:auto}
+.mini{position:fixed;left:0;top:0;width:100%;height:68px;box-sizing:border-box;z-index:20;overflow:hidden;padding:calc(14px + env(safe-area-inset-top,0px)) 0 14px;border-radius:22px;corner-shape:squircle;background:rgba(255,255,255,.30);-webkit-backdrop-filter:blur(20px) saturate(180%);backdrop-filter:blur(20px) saturate(180%);border:1px solid rgba(34,34,39,.10);box-shadow:inset 0 1px 0 rgba(255,255,255,.85),0 2px 6px rgba(34,34,39,.05),0 10px 24px rgba(34,34,39,.06);opacity:0;visibility:hidden;pointer-events:none;transition:top .42s cubic-bezier(.32,.72,0,1),left .42s cubic-bezier(.32,.72,0,1),width .42s cubic-bezier(.32,.72,0,1),height .42s cubic-bezier(.32,.72,0,1),border-radius .42s cubic-bezier(.32,.72,0,1),border-color .42s cubic-bezier(.32,.72,0,1),box-shadow .42s cubic-bezier(.32,.72,0,1),background-color .42s cubic-bezier(.32,.72,0,1),opacity .16s ease,visibility 0s linear .42s}
+.mini.show{opacity:1;visibility:visible;transition:top .42s cubic-bezier(.32,.72,0,1),left .42s cubic-bezier(.32,.72,0,1),width .42s cubic-bezier(.32,.72,0,1),height .42s cubic-bezier(.32,.72,0,1),border-radius .42s cubic-bezier(.32,.72,0,1),border-color .42s cubic-bezier(.32,.72,0,1),box-shadow .42s cubic-bezier(.32,.72,0,1),background-color .42s cubic-bezier(.32,.72,0,1),opacity .16s ease,visibility 0s}
+.mini.noanim,.mini.noanim .in{transition:none!important}
+.mini.rev{transition-property:left,width,height,border-radius,border-color,box-shadow,background-color,opacity!important}
+/* full-width bar: no side or top edge, no white highlight; only a soft line and shadow below */
+.mini.full{border-color:transparent transparent rgba(34,34,39,.10);box-shadow:0 6px 18px rgba(34,34,39,.06)}
+html.dark .mini.full{border-color:transparent transparent rgba(255,255,255,.10);box-shadow:0 8px 24px rgba(0,0,0,.4)}
+html.dark .mini{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.14);box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 2px 6px rgba(0,0,0,.3),0 10px 24px rgba(0,0,0,.35)}
+.mini .in{padding:0 var(--pad,18px);transition:padding .42s cubic-bezier(.32,.72,0,1)}
+.mini .mtop{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:0.9375rem}
+.mini .n{font-size:1.25rem;color:var(--accent);font-variant-numeric:tabular-nums}
+.mini .track{height:8px;margin-top:8px}
+/* option A: compact score card, same size and layout as the sticky bar */
+.meter{padding:14px 18px}.meter .top{align-items:center;flex-wrap:nowrap}.meter .top>span:first-child{font-size:.9375rem}.meter .n{font-size:1.25rem}.meter .track{height:8px;margin-top:8px}
+.vbox{margin-top:20px;background:var(--card);padding:16px 20px;box-shadow:var(--shadow)}
+.vbox .vlabel{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-size:0.9375rem}
+.vbox .vlabel span{color:var(--accent);font-variant-numeric:tabular-nums;font-size:1.25rem}
+.vbox .verdict{margin-top:6px}
+
+/* score card: Apple-style glass edge (thin grey stroke, bright inner rim, soft shadow); the bar starts from the same look */
+.meter,.mini{background-color:rgba(255,255,255,.62);border:1px solid rgba(70,55,60,.15);box-shadow:inset 0 1px 0 #fff,inset 0 -1px 0 rgba(255,255,255,.6),inset 1px 0 0 rgba(255,255,255,.45),inset -1px 0 0 rgba(255,255,255,.45),0 1px 2px rgba(34,34,39,.04),0 6px 20px rgba(34,34,39,.06)}
+html.dark .meter,html.dark .mini{background-color:rgba(255,255,255,.07);border-color:rgba(255,255,255,.16);box-shadow:inset 0 1px 0 rgba(255,255,255,.20),inset 0 -1px 0 rgba(255,255,255,.06),0 6px 20px rgba(0,0,0,.35)}
+.mini.full{background-color:rgba(255,255,255,.30);border-color:transparent transparent rgba(34,34,39,.10);box-shadow:0 6px 18px rgba(34,34,39,.06)}
+html.dark .mini.full{background-color:rgba(255,255,255,.08);border-color:transparent transparent rgba(255,255,255,.10);box-shadow:0 8px 24px rgba(0,0,0,.4)}
+@media (min-width:761px){.mini.full{background-color:rgba(255,255,255,.62)}html.dark .mini.full{background-color:rgba(255,255,255,.07)}}
+
+/* dark mode: the empty part of the score bar stays visible over any content */
+html.dark .meter .track,html.dark .mini .track{background:rgba(255,255,255,.16);box-shadow:inset 0 0 0 1px rgba(255,255,255,.05)}
 </style>
 </head>
 <body>
@@ -209,16 +240,16 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
     <p class="sub">Open your app or site next to this page. Tick each item that's already true everywhere, not just on most screens.</p>
     <div id="meterSentinel" aria-hidden="true" style="height:1px;margin-bottom:-1px"></div>
     <div class="meter sq" id="meter">
-      <div class="top"><span>Your visibility score</span><span class="n" id="scoreN">0 / 17</span></div>
+      <div class="top"><span>Your score</span><span class="n" id="scoreN">0 / 17</span></div>
       <div class="track"><div class="fill" id="fill"></div></div>
-      <p class="verdict" id="verdict">Start ticking to see where you stand.</p>
-      <p class="saved" id="saved" hidden>Saved on this device</p>
-      <p class="sr-only" id="meterStatus" role="status" aria-live="polite"></p>
     </div>
+    <p class="sr-only" id="meterStatus" role="status" aria-live="polite"></p>
     <div id="groups"></div>
+    <div class="vbox sq" id="vbox"><p class="vlabel">Your result <span id="vN">0 / 17</span></p><p class="verdict" id="verdict">Start ticking to see where you stand.</p></div>
     <div class="resetrow"><button class="ghostbtn reset" id="reset" type="button">Clear my ticks</button><p class="cleared" id="cleared" hidden>Ticks cleared.<button class="undobtn" id="undoClear" type="button">Undo</button></p></div>
     <p class="sr-only" id="clearStatus" role="status" aria-live="polite"></p>
   </section>
+  <div class="mini" id="mini" aria-hidden="true"><div class="in"><div class="mtop"><span>Your score</span><span class="n" id="miniN">0 / 17</span></div><div class="track"><div class="fill" id="miniFill"></div></div></div></div>
 
 
   <footer>
@@ -405,13 +436,31 @@ try{const saved=JSON.parse(localStorage.getItem(KEY)||'[]');boxes.forEach((b,k)=
 function upd(){
   const c=boxes.filter(b=>b.checked).length,p=c/total;
   document.getElementById('scoreN').textContent=c+' / '+total;
-  document.getElementById('fill').style.width=(p*100)+'%';
+  document.getElementById('fill').style.width=(p*100)+'%';document.getElementById('miniFill').style.width=(p*100)+'%';document.getElementById('miniN').textContent=c+' / '+total;document.getElementById('vN').textContent=c+' / '+total;
   document.getElementById('verdict').textContent=c===0?'Start ticking to see where you stand.':p===1?'Fully visible. People always know what\'s going on. Keep it that way as features grow.':p>=.75?'Strong. A few quiet spots, usually quick fixes.':p>=.45?'Mixed. Some screens probably leave people guessing.':'Lots of silence. People are likely tapping twice or giving up. These are usually quick wins.';
-  document.getElementById('saved').hidden=c===0;if(upd.ready)document.getElementById('meterStatus').textContent=c+' of '+total+' ticked. '+document.getElementById('verdict').textContent;
+  if(upd.ready)document.getElementById('meterStatus').textContent=c+' of '+total+' ticked. '+document.getElementById('verdict').textContent;
   try{localStorage.setItem(KEY,JSON.stringify(boxes.map(b=>b.checked)))}catch(e){}
 }
 boxes.forEach(b=>b.addEventListener('change',upd));upd();upd.ready=true;
-{const m=document.getElementById('meter'),s=document.getElementById('meterSentinel');let t=0;const chk=()=>{t=0;const st=s.getBoundingClientRect().top<0;m.classList.toggle('stuck',st);const dk=document.documentElement.classList.contains('dark');const tc=document.getElementById('themeColor');if(tc)tc.setAttribute('content',st?(dk?'#24232A':'#FCF6F4'):(dk?'#17161B':'#FBF0ED'))};addEventListener('scroll',()=>{if(!t)t=requestAnimationFrame(chk)},{passive:true});addEventListener('resize',chk);chk();}
+{const m=document.getElementById('meter'),mi=document.getElementById('mini'),inr=mi.querySelector('.in'),vb=document.getElementById('vbox'),rm=matchMedia('(prefers-reduced-motion: reduce)');let t=0,state='card',timer=0;
+const desk=()=>innerWidth>=761,CP=18;
+const put=(b,pad)=>{mi.style.top=b.top+'px';mi.style.left=b.left+'px';mi.style.width=b.width+'px';mi.style.height=b.height+'px';mi.style.borderRadius=b.rad+'px';mi.style.setProperty('--pad',pad+'px')};
+const cardBox=r=>({top:r.top,left:r.left,width:r.width,height:r.height,rad:22});
+const barBox=r=>{const cs=getComputedStyle(mi),h=Math.round(inr.offsetHeight+parseFloat(cs.paddingTop)+parseFloat(cs.paddingBottom)+2);return desk()?{top:12,left:r.left,width:r.width,height:h,rad:22}:{top:0,left:0,width:innerWidth,height:h,rad:0}};
+const barPad=r=>desk()?CP:Math.max(0,r.left);
+const instant=f=>{mi.classList.add('noanim');f();void mi.offsetWidth;mi.classList.remove('noanim')};
+const toBar=()=>{clearTimeout(timer);timer=0;mi.classList.remove('rev');const r=m.getBoundingClientRect();
+  if(r.bottom<0||rm.matches){instant(()=>{put(barBox(r),barPad(r));mi.classList.add('show');mi.classList.toggle('full',!desk())});m.style.visibility='hidden';return}
+  if(!mi.classList.contains('show'))instant(()=>{put(cardBox(r),CP);mi.classList.remove('full');mi.classList.add('show')});
+  m.style.visibility='hidden';requestAnimationFrame(()=>{put(barBox(r),barPad(r));mi.classList.toggle('full',!desk())})};
+const toCard=()=>{clearTimeout(timer);mi.classList.add('rev');mi.classList.remove('full');put(cardBox(m.getBoundingClientRect()),CP);timer=setTimeout(()=>requestAnimationFrame(()=>{timer=0;if(state!=='card')return;m.style.visibility='';instant(()=>mi.classList.remove('show','rev','full'))}),rm.matches?0:440)};
+const toNone=()=>{clearTimeout(timer);timer=0;mi.classList.remove('show','rev','full');m.style.visibility=''};
+const chk=()=>{t=0;const r=m.getBoundingClientRect(),vt=vb.getBoundingClientRect().top;const want=r.top>=0?'card':(vt>innerHeight-40?'bar':'none');
+  if(want===state){if(state==='card'&&timer)mi.style.top=r.top+'px';return}
+  const prev=state;state=want;
+  if(want==='bar')toBar();else if(want==='card'&&prev==='bar')toCard();else toNone();
+  const st=want==='bar',dk=document.documentElement.classList.contains('dark'),tc=document.getElementById('themeColor');if(tc)tc.setAttribute('content',st?(dk?'#24232A':'#FCF6F4'):(dk?'#17161B':'#FBF0ED'))};
+addEventListener('scroll',chk,{passive:true});addEventListener('resize',()=>{if(state==='bar'){const r=m.getBoundingClientRect();instant(()=>{put(barBox(r),barPad(r));mi.classList.toggle('full',!desk())})}chk()});chk();}
 {const rs=document.getElementById('reset'),cl=document.getElementById('cleared'),ub=document.getElementById('undoClear'),cs=document.getElementById('clearStatus');let prev=null;
 const hideU=()=>{prev=null;cl.hidden=true};
 rs.addEventListener('click',()=>{const p=boxes.map(b=>b.checked);if(!p.some(Boolean))return;boxes.forEach(b=>b.checked=false);upd();prev=p;cl.hidden=false;cs.textContent='Ticks cleared. Undo is next to the button.'});
