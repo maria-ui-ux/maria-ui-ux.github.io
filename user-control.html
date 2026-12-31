@@ -460,6 +460,8 @@ const fwdLabel=k=>nextOf(k)!==undefined?(only?'Next missed pair':'Next pair'):i>
 const QK='ux-quiz-progress-'+(location.pathname.split('/').pop().replace('.html','')||'quiz');
 const saveQ=d=>{try{localStorage.setItem(QK,JSON.stringify({i,score,marks,picks,done:!!d}))}catch(e){}};
 let resumed=null;try{resumed=JSON.parse(localStorage.getItem(QK)||'null')}catch(e){}
+/* for the home page: remember the visit, and the last finished score (kept when people try again) */
+const HK=QK.replace('progress','card');const card=d=>{try{localStorage.setItem(HK,JSON.stringify(Object.assign({seen:1},JSON.parse(localStorage.getItem(HK)||'null'),d)))}catch(e){}};card();
 const motion=()=>matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth';
 const dots=()=>{const cur=view===null?i:view;return `<div class="dots" aria-hidden="true">${rounds.map((_,k)=>`<i class="${marks[k]===true?'ok':marks[k]===false?'no':k===cur?'on':''}"></i>`).join('')}</div>`};
 const MK={ok:`<svg class="mk" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>`,no:`<svg class="mk" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg>`,prev:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>`,fwd:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>`};
@@ -522,7 +524,7 @@ function pick(k){
     if(d>0)scrollBy({top:d,behavior:motion()})});
 }
 function finish(){
-  view=null;saveQ(true);
+  view=null;saveQ(true);card({score,of:rounds.length});
   const msg=score===rounds.length?'Sharp eye. You can tell when people are in charge, and when they\'re trapped.':score>=4?'Good instincts. The ones you missed are easy to overlook when you never make the slip yourself.':'These are easy to miss when you know the app by heart. The checklist below helps you see it as someone who just tapped the wrong thing.';
   quiz.innerHTML=`<div class="result">${dots()}${navHTML(rounds.length)}<p class="hand" style="margin-top:18px">You spotted</p><p class="big">${score} / ${rounds.length}</p><p>${msg}</p>
   <div class="btns"><a class="next show" href="#audit">Check my product</a>${marks.some(m=>m===false)?`<button class="ghostbtn" id="rev" type="button">Review the ${marks.filter(m=>m===false).length===1?'one':marks.filter(m=>m===false).length} I missed</button>`:''}<button class="ghostbtn" id="again" type="button">Try again</button></div></div>`;
